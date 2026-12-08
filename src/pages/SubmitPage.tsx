@@ -1,7 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Sparkles,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { validateOpportunityOnServer } from '../lib/api';
+import {
+  extractOpportunityWithSearch,
+  validateOpportunityOnServer,
+  type ExtractedGroundingSource,
+} from '../lib/api';
 import {
   createOpportunitySubmission,
   fetchOrganizationsMap,
@@ -43,6 +54,12 @@ export const SubmitPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
+  const [aiQuery, setAiQuery] = useState('');
+  const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extractStatus, setExtractStatus] = useState<string | null>(null);
+  const [extractedSources, setExtractedSources] = useState<ExtractedGroundingSource[]>([]);
+
   useEffect(() => {
     fetchOrganizationsMap()
       .then((map) => setOrganizations(Object.values(map).sort((a, b) => a.name.localeCompare(b.name))))
@@ -63,6 +80,71 @@ export const SubmitPage: React.FC = () => {
       if (found) {
         setOrganizationName(found.name);
       }
+    }
+  };
+
+  const handleAiExtract = async () => {
+    if (!firebaseUser) return;
+    const cleanQuery = aiQuery.trim();
+    setExtractError(null);
+    setExtractStatus(null);
+    setError(null);
+
+    if (cleanQuery.length < 3) {
+      setExtractError('Enter an opportunity name or paste an official https:// link to search.');
+      return;
+    }
+
+    setExtracting(true);
+    try {
+      const res = await extractOpportunityWithSearch(firebaseUser, cleanQuery);
+      if (!res.ok || !res.data) {
+        setExtractError(res.error || 'Could not extract opportunity details.');
+        return;
+      }
+
+      const d = res.data;
+      if (!d.found) {
+        setExtractedSources(d.sources);
+        setExtractError(
+          'No matching official opportunity was found for that search. Try a more specific title or paste the official https:// URL.'
+        );
+        return;
+      }
+
+      if (d.title) setTitle(d.title);
+      if (d.type) setType(d.type);
+      if (d.location) setLocation(d.location);
+      if (d.country) setCountry(d.country);
+      if (d.remoteMode) setRemoteMode(d.remoteMode);
+      if (d.deadlineDate) setDeadlineDate(d.deadlineDate);
+      if (d.summary) setSummary(d.summary);
+      if (d.eligibility) setEligibility(d.eligibility);
+      if (d.officialLink) setOfficialLink(d.officialLink);
+      if (d.videoUrl) setVideoUrl(d.videoUrl);
+
+      if (d.organizationName) {
+        const matchedOrg = organizations.find(
+          (org) => org.name.trim().toLowerCase() === d.organizationName.trim().toLowerCase()
+        );
+        if (matchedOrg) {
+          setSelectedOrgId(matchedOrg.id);
+          setOrganizationName(matchedOrg.name);
+        } else {
+          setSelectedOrgId('');
+          setOrganizationName(d.organizationName);
+        }
+      }
+
+      setExtractedSources(d.sources);
+      setExtractStatus(
+        d.note ||
+          'Form fields pre-filled from search results. Please verify every field against the official source before submitting.'
+      );
+    } catch {
+      setExtractError('Search extraction failed. Please try again or fill in the form manually.');
+    } finally {
+      setExtracting(false);
     }
   };
 
@@ -210,6 +292,10 @@ export const SubmitPage: React.FC = () => {
               setVideoUrl('');
               setSelectedOrgId('');
               setOrganizationName('');
+              setAiQuery('');
+              setExtractError(null);
+              setExtractStatus(null);
+              setExtractedSources([]);
             }}
             className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#14402A]/25 text-[#14402A] font-semibold hover:bg-[#F4F9F5]"
           >
@@ -228,9 +314,110 @@ export const SubmitPage: React.FC = () => {
       <h1 id="submit-heading" className="text-2xl sm:text-3xl font-bold mb-2">
         Submit an opportunity
       </h1>
-      <p className="text-sm text-[#14402A]/80 mb-6">
+      <p className="text-sm text-[#14402A]/80 mb-5">
         Share an existing scholarship, admission, job, or internship from an official source. If an opportunity includes any fee, state it clearly for moderator verification.
       </p>
+
+      {/* Single-Search AI Autofill */}
+      <section
+        aria-labelledby="ai-extract-heading"
+        className="mb-6 p-4 sm:p-5 rounded-xl bg-[#F4F9F5] border border-[#2E7D4F]/25 space-y-3"
+      >
+        <div className="flex items-start gap-2.5">
+          <Sparkles className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <h2 id="ai-extract-heading" className="text-sm font-bold text-[#14402A] m-0">
+              Auto-fill with a single search
+            </h2>
+            <p className="text-xs text-[#14402A]/80 m-0 mt-0.5">
+              Enter an opportunity name or paste an official link to search and extract fields automatically. Always verify extracted details before submitting.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <label htmlFor="ai-search-query" className="sr-only">
+            Search opportunity name or official URL to auto-fill
+          </label>
+          <input
+            id="ai-search-query"
+            type="search"
+            maxLength={500}
+            value={aiQuery}
+            onChange={(e) => setAiQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!extracting) void handleAiExtract();
+              }
+            }}
+            placeholder="e.g., Chevening Scholarships or https://www.chevening.org/..."
+            className="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm text-[#14402A]"
+          />
+          <button
+            type="button"
+            disabled={extracting}
+            onClick={() => void handleAiExtract()}
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] disabled:opacity-60 inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            {extracting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Searching...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Search &amp; Extract</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {extractError && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900 flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{extractError}</span>
+          </div>
+        )}
+
+        {extractStatus && (
+          <div
+            role="status"
+            className="p-3 rounded-lg bg-white border border-[#2E7D4F]/30 text-xs text-[#14402A] space-y-2"
+          >
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{extractStatus}</span>
+            </div>
+            {extractedSources.length > 0 && (
+              <div className="pt-1.5 border-t border-[#14402A]/10">
+                <p className="font-semibold text-[#14402A]/80 m-0 mb-1">
+                  Search sources to verify:
+                </p>
+                <ul className="m-0 pl-4 space-y-1">
+                  {extractedSources.map((src) => (
+                    <li key={src.url}>
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#2E7D4F] hover:underline break-all"
+                      >
+                        <span>{src.title}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       {feeWarnings.length > 0 && (
         <div

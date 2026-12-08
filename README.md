@@ -1,19 +1,28 @@
-# Opportunity Hub
+# Opportunity Hub & Opportunity Hub Admin
 
-Opportunity Hub helps people discover existing education, work, and internship opportunities (scholarships, university admissions, government and NGO jobs, remote roles, and internships) with short video explainers and direct links to official sources. Applicants never pay to apply.
+**Opportunity Hub** is a public portal for discovering verified education, work, and internship opportunities (scholarships, university admissions, government/NGO jobs, remote roles, and internships) with optional YouTube explainers and direct links to official sources.
+
+**Opportunity Hub Admin** is the private back-office web application for moderators and administrators to add, bulk-import, review, verify, and manage listings, organizations, roles, and audit logs. It shares the same Cloud Firestore database (`users`, `organizations`, `opportunities`, `auditLog`) and enforces strict role-based access control in both the interface and Firestore security rules.
 
 ---
 
 ## Project Structure
 
-- `firestore.rules` — Hardened Firestore security rules enforcing verification, role isolation, URL/length limits, and immutable audit logs.
-- `firestore.indexes.json` — Firestore composite indexes for active deadline-sorted queries and user submissions.
-- `firestore.rules.test.ts` — Security rules unit tests (via `@firebase/rules-unit-testing` and Vitest).
-- `firebase-blueprint.json` — Entity and collection blueprint.
+- `index.html` — Public **Opportunity Hub** entry point.
+- `admin.html` — Private **Opportunity Hub Admin** entry point (`noindex, nofollow`).
+- `server.ts` — Express server serving public vs. `admin.*` / `/admin` entries, Firebase ID token verification (`/api/auth/me`, `/api/opportunities/validate`), and server-side AI extraction (`/api/opportunities/extract`).
+- `server-gemini.ts` — Server-side `@google/genai` integration (`gemini-4-hydrogen` with Google Search grounding and URL context) powering single-search autofill on the public submission form.
+- `firestore.rules` — Hardened Firestore security rules enforcing verification, moderator/admin isolation, source checks, no self-role changes, staff-only org contact emails, and immutable audit logs.
+- `firestore.indexes.json` — Composite indexes for active deadline-sorted queries and user submissions.
+- `firestore.rules.test.ts` — Emulator security rules unit tests (including contributor publish denial and moderator role-change denial).
+- `firebase-blueprint.json` — Firestore schema and collection blueprint.
 - `security_spec.md` — Security invariants and adversarial test matrix.
-- `scripts/seed.ts` — Seed script creating 8 `SAMPLE` opportunities using only approved official homepages.
-- `scripts/scheduledExpiry.todo.ts` — Scheduled Cloud Function template (`TODO` until Cloud Functions are deployed).
-- `src/` — React + TypeScript application (`pages/`, `components/`, `context/`, `lib/`, `types/`).
+- `templates/`
+  - `opportunity-hub-import-template.csv` — Blank CSV import template with required column headers.
+  - `opportunity-hub-sample-import.csv` — 5 sample rows clearly labeled `SAMPLE`.
+- `MODERATOR_GUIDE.md` — One-page checklist for moderators before approving listings (also available in-app at `/admin/guide`).
+- `src/` — Public React + TypeScript app (`pages/`, `components/`, `context/`, `lib/`, `types/`).
+- `src/admin/` — Back-office React + TypeScript app (`pages/`, `components/`, `context/`, `lib/`).
 
 ---
 
@@ -23,103 +32,104 @@ Opportunity Hub helps people discover existing education, work, and internship o
    ```bash
    npm install
    ```
-2. **Firebase configuration:**
-   - In AI Studio, `firebase-applet-config.json` is automatically provisioned.
-   - For standalone/local setups, copy `.env.example` to `.env` and populate your Firebase Web SDK configuration values (or supply `firebase-applet-config.json`).
-3. **Enable Email/Password Authentication in Firebase Console:**
+2. **Environment & Firebase configuration:**
+   - In AI Studio, `firebase-applet-config.json` is automatically provisioned and `GEMINI_API_KEY` is provided in **Settings > Secrets**.
+   - For standalone/local setups, copy `.env.example` to `.env`, set `GEMINI_API_KEY` (server-only, used for single-search submission autofill), and provide your Firebase Web SDK configuration values (or `firebase-applet-config.json`).
+3. **Enable Authentication Providers in Firebase Console:**
    - Open **Firebase Console → Authentication → Sign-in method**.
-   - Enable **Email/Password** so sign-up, login, email verification, and password reset work.
+   - Enable **Email/Password** and **Google** sign-in, and add your public domain and admin subdomain (e.g., `admin.yourdomain.com`) under **Authorized domains**.
 4. **Deploy Firestore rules and composite indexes:**
    ```bash
    firebase deploy --only firestore:rules,firestore:indexes
    ```
+5. **Run locally in development:**
+   ```bash
+   npm run dev
+   ```
+   - Public site: `http://localhost:3000/`
+   - Opportunity Hub Admin: `http://localhost:3000/admin`
 
 ---
 
 ## Creating the First Admin
 
-Roles are stored in `users/{uid}` and users cannot modify their own `role` field.
+Roles are stored in `users/{uid}` and enforced by `firestore.rules`. No user—including an admin—can modify their own `role` field.
 
-1. Sign up in the app with your email and verify your email address (which creates `users/{uid}` with `role: "contributor"`).
+1. Open **Opportunity Hub** or **Opportunity Hub Admin** (`/admin`) and sign up or sign in with Google/Email using your admin account, then complete email verification so `users/{uid}` is created.
 2. Open **Firebase Console → Firestore Database → `users` collection**.
-3. Locate your user document (`users/{uid}`) and manually change `role` from `"contributor"` to `"admin"`.
-4. Refresh the app to access the **Admin** and **Moderation** pages. (Admins can also promote other users from the **Admin** page.)
+3. Locate your user document (`users/{uid}`) and update `role` from `"contributor"` to `"admin"`.
+4. Reload **Opportunity Hub Admin** (`/admin`) to access all admin and moderation screens, including **Users & roles** to promote other team members to `"moderator"` or `"admin"`.
+
+*(Note: During initial setup, `firestore.rules` includes a bootstrap admin email check in `isBootstrappedAdmin()`. Review or remove that bootstrap helper before public production launch once your `users/{uid}` admin documents exist.)*
 
 ---
 
-## Seeding Sample Data
+## How to Import a CSV
 
-Ensure your admin account is created and verified, then run:
+1. Open **Opportunity Hub Admin → Bulk import (CSV)** (`/admin/import`).
+2. Click **Download CSV template** (or use `templates/opportunity-hub-import-template.csv`). To test the importer, use `templates/opportunity-hub-sample-import.csv` (5 rows marked `SAMPLE`).
+3. Populate the 13 required columns:
+   `title,type,location,country,is_remote,deadline,eligibility,summary,official_link,source_name,source_url,date_checked,organization`
+   - `type`: `education`, `work`, or `internships`
+   - `is_remote`: accepts `on-site`/`no`/`false`, `remote`/`yes`/`true`, or `both`/`hybrid`
+   - `deadline` & `date_checked`: `YYYY-MM-DD`
+   - `summary`: 10–400 characters
+   - `official_link` & optional `source_url`: must start with `https://`
+4. Upload the `.csv` file and inspect the **row-by-row validation preview table**. Rows with errors (missing title, non-`https://` link, invalid calendar date, unknown type, etc.) are flagged and skipped.
+5. Click **Import valid rows as pending**. Only valid rows are saved with `status: "pending"`, `importedFrom: "csv"`, and an immutable `bulk_import` record in `auditLog` (file name, row count, and importing staff member).
 
-```bash
-SEED_ADMIN_EMAIL="admin@example.com" SEED_ADMIN_PASSWORD="your-password" npm run seed
-```
+---
 
-All 8 seeded opportunities are clearly labeled `SAMPLE` in their titles and link only to `https://www.chevening.org`, `https://www.unv.org`, `https://www.psc.go.ug`, `https://www.mak.ac.ug`, and `https://reliefweb.int/jobs`.
+## Review & Operations Workflow
+
+1. **Dashboard (`/admin`):** Live counts for `pending`, `published`, `needs_changes`, `expired`, and `rejected` opportunities, plus a list of listings whose deadline falls within the next 14 days.
+2. **Add opportunity (`/admin/add`):** Single-entry form with directory or inline organization selection, **On-site / Remote / Both** participation buttons, 400-character summary counter, past-deadline and fee-mention warnings, and **Save as draft** vs. **Publish now** (requires Source name and Date checked).
+3. **Review queue (`/admin/review`):** Lists `pending` and `needs_changes` submissions with full fields, official link (`target="_blank"`), editable source details, and actions: **Approve** (requires Source name + Date checked), **Request changes** (requires reason), and **Reject** (requires reason).
+4. **All opportunities (`/admin/opportunities`):** Search and filter across all statuses, types, countries, and organizations; edit any listing (edits to published listings are logged); manually mark listings **Expired**; or **Remove** published listings with a required reason (kept in Firestore as `status: "removed"`, never deleted).
+5. **Link check helper (`/admin/link-check`):** Select listings and check their official links without automatically modifying status. Responses blocked by target sites' cross-origin browser security settings are honestly labeled **Could not verify** for manual verification.
+6. **Organizations (`/admin/organizations`, Admins only):** Add, edit, and verify organizations (`name`, `website`, `country`, `verified`, plus staff-only `contactEmail` stored in `organizations/{orgId}/private/contact`).
+7. **Users & roles (`/admin/users`, Admins only):** View users and assign `visitor`, `contributor`, `moderator`, or `admin` roles. Self-role changes are blocked in both UI and `firestore.rules`.
+8. **Audit log (`/admin/audit`):** Read-only, immutable log of every action (who, what, which record, when, reason), searchable by user, action, and date range.
+9. **Moderator guide (`/admin/guide` & `MODERATOR_GUIDE.md`):** One-page pre-approval verification checklist.
+
+---
+
+## Deploying on a Separate Subdomain (e.g., `admin.yourdomain.com`)
+
+The production Vite build (`npm run build`) generates two independent HTML entry points:
+- `dist/index.html` — Public **Opportunity Hub**
+- `dist/admin.html` — Private **Opportunity Hub Admin**
+
+### Option A: Using the included Node/Express server (`server.ts`)
+1. Build both bundles:
+   ```bash
+   npm run build
+   ```
+2. Start the production server (`NODE_ENV=production node server.ts`, or `npm start`).
+3. Point both `yourdomain.com` and `admin.yourdomain.com` DNS/load balancer to your server:
+   - Requests whose `Host` (or `X-Forwarded-Host`) starts with `admin.` automatically serve `dist/admin.html` for all admin routes (`/`, `/review`, `/opportunities`, etc.).
+   - Requests on `yourdomain.com` serve `dist/index.html` (while `/admin*` also routes to `dist/admin.html` if needed, or can be blocked at your CDN/reverse proxy on the public domain so only `admin.yourdomain.com` reaches the admin app).
+4. Add `admin.yourdomain.com` to **Firebase Console → Authentication → Settings → Authorized domains**.
+
+### Option B: Separate Static Hosting / Firebase Hosting Multi-Site
+If hosting statically without `server.ts`, configure your `admin.yourdomain.com` site/CDN rewrite rules to serve `dist/admin.html` as the SPA fallback (`/* -> /admin.html`), and configure `yourdomain.com` to serve `dist/index.html` while omitting `admin.html` from the public deployment artifact.
 
 ---
 
 ## Running Tests & Linting
 
-- **TypeScript type-check:**
-  ```bash
-  npm run lint
-  ```
-- **Firestore security rules static lint:**
-  ```bash
-  npm run lint:rules
-  ```
-- **Client validation unit tests:**
-  ```bash
-  npm test
-  ```
-- **Firestore security rules tests (requires Java 11+ and Firebase Emulator Suite):**
-  ```bash
-  npm run test:rules
-  ```
+- **TypeScript type-check:** `npm run lint`
+- **Firestore rules static lint:** `npm run lint:rules`
+- **Unit tests (validation & CSV import):** `npm test`
+- **Firestore security rules tests (requires Java 11+ & Firebase Emulator Suite):** `npm run test:rules`
 
 ---
 
-## Deploying
+## Flagged Legal & Launch Review Checklist
 
-1. Build the production bundle:
-   ```bash
-   npm run build
-   ```
-2. Deploy rules, indexes, and hosting:
-   ```bash
-   firebase deploy
-   ```
-
----
-
-## Known TODOs
-
-- **Scheduled expiry Cloud Function (`scripts/scheduledExpiry.todo.ts`):** Deploy a scheduled Cloud Function (requires Firebase Blaze plan) to flip past-deadline `published` records to `status: "expired"`. Currently, expired listings are filtered out directly in the Home page Firestore query (`deadline >= startOfToday`).
-- **Deadline reminders:** `savedOpportunities` bookmarks are active now; email/push deadline reminders are planned for a later phase.
-- **Legal review:** Privacy Policy (`/privacy`) and Terms of Use (`/terms`) are placeholder drafts pending legal review.
-
----
-
-## Launch Readiness Checklist
-
-### Complete
-- [x] Firestore schema blueprint and hardened security rules (`firestore.rules`)
-- [x] Rules ESLint verification (`@firebase/eslint-plugin-security-rules`) and Emulator unit test suite (`firestore.rules.test.ts`)
-- [x] Email/Password Sign up, Sign in (non-enumerating errors), Forgot password, and Email verification enforcement
-- [x] Public Home browsing (search, type filter buttons, Videos/Listings/Combined switch, soonest-deadline sort, active-deadline filter + Show expired toggle)
-- [x] Public Opportunity Detail (`/opportunity/:id`) with YouTube embed, official link, and Save toggle
-- [x] Contributor Submit form (with `https://` check, 400-char summary limit, and fee warning) + My Submissions (withdraw pending)
-- [x] Moderator/Admin queue (Approve, Request changes, Reject with required reason, Edit, Remove, fee keyword alerts, atomic `auditLog` writes)
-- [x] Admin panel (user role management + organization verification)
-- [x] Account page (display name, password change, JSON export, confirmed deletion) + Draft Privacy & Terms pages
-- [x] Sample seed script (`scripts/seed.ts`)
-
-### Must Be Completed Before Public Launch
-- [ ] Enable **Email/Password** sign-in in Firebase Console and verify email templates / authorized domains.
-- [ ] Manually set the first `admin` document in Firestore (`users/{uid}`).
-- [ ] Run `npm run test:rules` in CI/local environment with Java + Firebase Emulator Suite to verify every rule test passes live.
-- [ ] Deploy `firestore.indexes.json` (`firebase deploy --only firestore:indexes`) so compound queries run without fallback.
-- [ ] Review and harden `firestore.rules` (for example, removing or restricting any bootstrap admin email fallback before production).
-- [ ] Complete legal review of Privacy Policy, Terms of Use, data retention periods, and deleted-user content handling.
-- [ ] (Optional/Blaze) Deploy the scheduled expiry Cloud Function (`scripts/scheduledExpiry.todo.ts`).
+Please review the following items with legal/compliance counsel before public launch:
+- [ ] Review and finalize Privacy Policy (`/privacy`) and Terms of Use (`/terms`), including data retention and account-deletion handling.
+- [ ] Confirm fee-disclosure moderation policy (allowing disclosed official fees submitted by verified users/institutions while rejecting unauthorized pay-to-apply listings).
+- [ ] Confirm takedown and copyright/trademark escalation process for third-party listings.
+- [ ] Review/remove the `isBootstrappedAdmin()` email check in `firestore.rules` after your production admin user documents exist.
+- [ ] Run `npm run test:rules` with the Firebase Emulator Suite in CI/CD before deploying rules updates.

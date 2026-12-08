@@ -10,6 +10,7 @@ import {
   getYouTubeEmbedUrl,
   PATTERNS,
 } from './src/lib/validation.ts';
+import { extractOpportunityFromSearchQuery } from './server-gemini.ts';
 
 interface FirebaseAppletConfig {
   projectId?: string;
@@ -126,6 +127,24 @@ function isAdminRequest(req: Request): boolean {
     return true;
   }
   return req.path === '/admin' || req.path === '/admin.html' || req.path.startsWith('/admin/');
+}
+
+const EXTRACT_WINDOW_MS = 10 * 60 * 1000;
+const EXTRACT_MAX_REQUESTS = 15;
+const extractRateMap = new Map<string, { count: number; resetAt: number }>();
+
+function checkExtractRateLimit(uid: string): boolean {
+  const now = Date.now();
+  const entry = extractRateMap.get(uid);
+  if (!entry || now > entry.resetAt) {
+    extractRateMap.set(uid, { count: 1, resetAt: now + EXTRACT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= EXTRACT_MAX_REQUESTS) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
 }
 
 async function createServer() {
@@ -270,6 +289,56 @@ async function createServer() {
         feeHits,
         embedUrl: getYouTubeEmbedUrl(videoUrl),
       });
+    }
+  );
+
+  app.post(
+    '/api/opportunities/extract',
+    requireVerifiedFirebaseToken,
+    async (req: AuthenticatedRequest, res: Response) => {
+      const uid = req.user?.uid;
+      if (!uid || !checkExtractRateLimit(uid)) {
+        res.status(429).json({
+          ok: false,
+          error: 'Too many extraction requests. Please wait a few minutes and try again.',
+        });
+        return;
+      }
+
+      const body = req.body as Record<string, unknown>;
+      const query = typeof body?.query === 'string' ? body.query.trim() : '';
+      if (query.length < 3 || query.length > 500) {
+        res.status(400).json({
+          ok: false,
+          error: 'Please enter a search phrase or official link between 3 and 500 characters.',
+        });
+        return;
+      }
+
+      try {
+        const extracted = await extractOpportunityFromSearchQuery(query);
+        res.json({ ok: true, data: extracted });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unable to extract details right now.';
+        if (message.includes('GEMINI_API_KEY')) {
+          res.status(503).json({
+            ok: false,
+            error: 'AI extraction is not configured on the server yet. Please check Settings > Secrets.',
+          });
+          return;
+        }
+        if (message.includes('429') || message.includes('RESOURCE_EXHAUSTED')) {
+          res.status(429).json({
+            ok: false,
+            error: 'AI search quota is temporarily busy. Please wait a moment and try again.',
+          });
+          return;
+        }
+        res.status(502).json({
+          ok: false,
+          error: 'Could not extract opportunity details from that search. Try a clearer name or official URL.',
+        });
+      }
     }
   );
 
