@@ -319,18 +319,30 @@ async function createServer() {
         const extracted = await extractOpportunityFromSearchQuery(query);
         res.json({ ok: true, data: extracted });
       } catch (err: unknown) {
+        console.error('[api/opportunities/extract] error:', err);
         const message = err instanceof Error ? err.message : 'Unable to extract details right now.';
-        if (message.includes('GEMINI_API_KEY')) {
+        if (
+          message.includes('GEMINI_API_KEY') ||
+          message.includes('API_KEY_INVALID') ||
+          message.includes('PERMISSION_DENIED')
+        ) {
           res.status(503).json({
             ok: false,
-            error: 'AI extraction is not configured on the server yet. Please check Settings > Secrets.',
+            error: 'AI extraction is not configured or key permissions failed. Please check Settings > Secrets.',
+          });
+          return;
+        }
+        if (message.includes('503') || message.includes('UNAVAILABLE') || message.includes('high demand')) {
+          res.status(503).json({
+            ok: false,
+            error: 'The AI model is experiencing temporary high demand. Please click Search & Extract again in a moment.',
           });
           return;
         }
         if (message.includes('429') || message.includes('RESOURCE_EXHAUSTED')) {
           res.status(429).json({
             ok: false,
-            error: 'AI search quota is temporarily busy. Please wait a moment and try again.',
+            error: 'AI extraction rate limit reached. Please wait a moment and try again, or fill in the form manually.',
           });
           return;
         }

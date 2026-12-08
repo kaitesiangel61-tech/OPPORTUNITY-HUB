@@ -108,13 +108,17 @@ export const AllOpportunitiesPage: React.FC = () => {
   }, [items]);
 
   const filteredItems = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
+    const tokens = searchTerm
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     return items.filter((item) => {
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
       if (typeFilter !== 'all' && item.type !== typeFilter) return false;
       if (countryFilter !== 'all' && item.country.trim() !== countryFilter) return false;
       if (orgFilter !== 'all' && item.organizationName.trim() !== orgFilter) return false;
-      if (!q) return true;
+      if (tokens.length === 0) return true;
 
       const haystack = [
         item.id,
@@ -127,7 +131,7 @@ export const AllOpportunitiesPage: React.FC = () => {
       ]
         .join(' ')
         .toLowerCase();
-      return haystack.includes(q);
+      return tokens.every((token) => haystack.includes(token));
     });
   }, [items, searchTerm, statusFilter, typeFilter, countryFilter, orgFilter]);
 

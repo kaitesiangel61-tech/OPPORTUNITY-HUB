@@ -1,5 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Info,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  extractOpportunityWithSearch,
+  type ExtractedGroundingSource,
+} from '../../lib/api';
 import { remoteModeToIsRemote } from '../../lib/opportunities';
 import {
   detectFeeWarnings,
@@ -67,6 +81,30 @@ export const SingleEntryPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const [aiQuery, setAiQuery] = useState('');
+  const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extractStatus, setExtractStatus] = useState<string | null>(null);
+  const [extractedSources, setExtractedSources] = useState<ExtractedGroundingSource[]>([]);
+  const [missingAfterExtract, setMissingAfterExtract] = useState<string[]>([]);
+  const [previousSnapshot, setPreviousSnapshot] = useState<{
+    title: string;
+    orgMode: OrgMode;
+    selectedOrgId: string;
+    customOrgName: string;
+    type: OpportunityType;
+    location: string;
+    country: string;
+    remoteMode: RemoteParticipationMode;
+    deadlineDate: string;
+    eligibility: string;
+    summary: string;
+    officialLink: string;
+    videoUrl: string;
+    sourceName: string;
+    sourceUrl: string;
+  } | null>(null);
+
   useEffect(() => {
     let active = true;
     setOrgsLoading(true);
@@ -129,6 +167,145 @@ export const SingleEntryPage: React.FC = () => {
     setSourceUrl('');
     setDateChecked(getTodayIso());
     setAcknowledgeWarnings(false);
+    setAiQuery('');
+    setExtractError(null);
+    setExtractStatus(null);
+    setExtractedSources([]);
+    setMissingAfterExtract([]);
+    setPreviousSnapshot(null);
+  };
+
+  const handleUndoExtract = () => {
+    if (!previousSnapshot) return;
+    setTitle(previousSnapshot.title);
+    setOrgMode(previousSnapshot.orgMode);
+    setSelectedOrgId(previousSnapshot.selectedOrgId);
+    setCustomOrgName(previousSnapshot.customOrgName);
+    setType(previousSnapshot.type);
+    setLocation(previousSnapshot.location);
+    setCountry(previousSnapshot.country);
+    setRemoteMode(previousSnapshot.remoteMode);
+    setDeadlineDate(previousSnapshot.deadlineDate);
+    setEligibility(previousSnapshot.eligibility);
+    setSummary(previousSnapshot.summary);
+    setOfficialLink(previousSnapshot.officialLink);
+    setVideoUrl(previousSnapshot.videoUrl);
+    setSourceName(previousSnapshot.sourceName);
+    setSourceUrl(previousSnapshot.sourceUrl);
+    setPreviousSnapshot(null);
+    setExtractStatus(null);
+    setExtractedSources([]);
+    setMissingAfterExtract([]);
+    setExtractError(null);
+  };
+
+  const handleAiExtract = async () => {
+    if (!firebaseUser) return;
+    const cleanQuery = aiQuery.trim();
+    setExtractError(null);
+    setExtractStatus(null);
+    setMissingAfterExtract([]);
+    setError(null);
+    setSuccessMessage(null);
+
+    if (cleanQuery.length < 3) {
+      setExtractError('Enter an opportunity name or paste an official https:// link to search.');
+      return;
+    }
+
+    const snapshotBefore = {
+      title,
+      orgMode,
+      selectedOrgId,
+      customOrgName,
+      type,
+      location,
+      country,
+      remoteMode,
+      deadlineDate,
+      eligibility,
+      summary,
+      officialLink,
+      videoUrl,
+      sourceName,
+      sourceUrl,
+    };
+
+    setExtracting(true);
+    try {
+      const res = await extractOpportunityWithSearch(firebaseUser, cleanQuery);
+      if (!res.ok || !res.data) {
+        setExtractError(res.error || 'Could not extract opportunity details.');
+        return;
+      }
+
+      const d = res.data;
+      if (!d.found) {
+        setExtractedSources(d.sources);
+        setExtractError(
+          'No matching official opportunity was found for that search. Try a more specific title or paste the official https:// URL.'
+        );
+        return;
+      }
+
+      setPreviousSnapshot(snapshotBefore);
+
+      if (d.title) setTitle(d.title);
+      if (d.type) setType(d.type);
+      if (d.location) setLocation(d.location);
+      if (d.country) setCountry(d.country);
+      if (d.remoteMode) setRemoteMode(d.remoteMode);
+      if (d.deadlineDate) setDeadlineDate(d.deadlineDate);
+      if (d.summary) setSummary(d.summary);
+      if (d.eligibility) setEligibility(d.eligibility);
+      if (d.officialLink) setOfficialLink(d.officialLink);
+      if (d.videoUrl) setVideoUrl(d.videoUrl);
+
+      if (d.organizationName) {
+        const matchedOrg = organizations.find(
+          (org) => org.name.trim().toLowerCase() === d.organizationName.trim().toLowerCase()
+        );
+        if (matchedOrg) {
+          setOrgMode('existing');
+          setSelectedOrgId(matchedOrg.id);
+        } else {
+          setOrgMode('custom_name');
+          setSelectedOrgId('');
+          setCustomOrgName(d.organizationName);
+        }
+      }
+
+      if (!sourceUrl && d.officialLink) {
+        setSourceUrl(d.officialLink);
+      }
+      if (!sourceName) {
+        if (d.organizationName) {
+          setSourceName(d.organizationName.slice(0, FIELD_LIMITS.SOURCE_NAME_MAX));
+        } else if (d.sources[0]?.title) {
+          setSourceName(d.sources[0].title.slice(0, FIELD_LIMITS.SOURCE_NAME_MAX));
+        }
+      }
+
+      const missing: string[] = [];
+      if (!(d.title || title).trim()) missing.push('Title');
+      if (!(d.deadlineDate || deadlineDate).trim()) missing.push('Deadline');
+      if (!(d.location || location).trim()) missing.push('Location');
+      if (!(d.country || country).trim()) missing.push('Country');
+      if (!(d.summary || summary).trim()) missing.push('Summary');
+      if (!(d.eligibility || eligibility).trim()) missing.push('Eligibility');
+      if (!(d.officialLink || officialLink).trim()) missing.push('Official link');
+      setMissingAfterExtract(missing);
+
+      setExtractedSources(d.sources);
+      setExtractStatus(
+        d.note ||
+          'Form fields pre-filled from search results. Verify every field and the source before publishing.'
+      );
+    } catch {
+      setExtractError('Search extraction failed. Please try again or fill in the form manually.');
+    } finally {
+      setExtracting(false);
+    }
   };
 
   const handleSubmit = async (mode: 'draft' | 'publish') => {
@@ -246,6 +423,142 @@ export const SingleEntryPage: React.FC = () => {
           Go to review queue
         </button>
       </div>
+
+      {/* Single-Search AI Autofill */}
+      <section
+        aria-labelledby="admin-ai-extract-heading"
+        className="p-4 sm:p-5 rounded-xl bg-[#F4F9F5] border border-[#2E7D4F]/25 space-y-3"
+      >
+        <div className="flex items-start gap-2.5">
+          <Sparkles className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <h2 id="admin-ai-extract-heading" className="text-sm font-bold text-[#14402A] m-0">
+              Auto-fill with a single search
+            </h2>
+            <p className="text-xs text-[#14402A]/80 m-0 mt-0.5">
+              Enter an opportunity name or paste an official link to pre-fill fields automatically. Staff must still verify the official source before publishing.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <label htmlFor="admin-ai-search-query" className="sr-only">
+              Search opportunity name or official URL to auto-fill
+            </label>
+            <input
+              id="admin-ai-search-query"
+              type="text"
+              maxLength={500}
+              value={aiQuery}
+              onChange={(e) => setAiQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (!extracting) void handleAiExtract();
+                }
+              }}
+              placeholder="e.g., Chevening Scholarships or https://www.chevening.org/..."
+              className="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm text-[#14402A]"
+            />
+            {aiQuery && (
+              <button
+                type="button"
+                aria-label="Clear search query"
+                onClick={() => {
+                  setAiQuery('');
+                  setExtractError(null);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#14402A]/60 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={extracting}
+            onClick={() => void handleAiExtract()}
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] disabled:opacity-60 inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            {extracting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Searching...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Search &amp; Extract</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {extractError && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900 flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{extractError}</span>
+          </div>
+        )}
+
+        {extractStatus && (
+          <div
+            role="status"
+            className="p-3 rounded-lg bg-white border border-[#2E7D4F]/30 text-xs text-[#14402A] space-y-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{extractStatus}</span>
+              </div>
+              {previousSnapshot && (
+                <button
+                  type="button"
+                  onClick={handleUndoExtract}
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#14402A]/20 text-[#14402A] font-semibold hover:bg-[#F4F9F5] whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Undo</span>
+                </button>
+              )}
+            </div>
+            {missingAfterExtract.length > 0 && (
+              <div className="p-2 rounded-md bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  <strong>Still needed:</strong> {missingAfterExtract.join(', ')} — verify against the official site before saving or publishing.
+                </span>
+              </div>
+            )}
+            {extractedSources.length > 0 && (
+              <div className="pt-1.5 border-t border-[#14402A]/10">
+                <p className="font-semibold text-[#14402A]/80 m-0 mb-1">
+                  Search sources to verify:
+                </p>
+                <ul className="m-0 pl-4 space-y-1">
+                  {extractedSources.map((src) => (
+                    <li key={src.url}>
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#2E7D4F] hover:underline break-all"
+                      >
+                        <span>{src.title}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       {error && (
         <div

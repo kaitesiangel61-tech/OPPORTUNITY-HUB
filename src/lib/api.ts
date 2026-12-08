@@ -29,12 +29,23 @@ export interface ExtractedOpportunityData {
   videoUrl: string;
   sources: ExtractedGroundingSource[];
   note: string;
+  cached?: boolean;
 }
 
 export interface ExtractOpportunityResponse {
   ok: boolean;
   data?: ExtractedOpportunityData;
   error?: string;
+}
+
+async function safeParseJson<T>(response: Response): Promise<T | null> {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -55,12 +66,12 @@ export async function validateOpportunityOnServer(
     body: JSON.stringify(input),
   });
 
-  const data = (await response.json()) as ServerValidationResponse;
-  if (!response.ok) {
+  const data = await safeParseJson<ServerValidationResponse>(response);
+  if (!response.ok || !data) {
     return {
       ok: false,
-      error: data.error || 'Server validation failed.',
-      feeHits: data.feeHits,
+      error: data?.error || 'Server validation failed.',
+      feeHits: data?.feeHits,
     };
   }
   return data;
@@ -84,11 +95,11 @@ export async function extractOpportunityWithSearch(
     body: JSON.stringify({ query }),
   });
 
-  const data = (await response.json()) as ExtractOpportunityResponse;
-  if (!response.ok || !data.ok) {
+  const data = await safeParseJson<ExtractOpportunityResponse>(response);
+  if (!response.ok || !data?.ok) {
     return {
       ok: false,
-      error: data.error || 'Could not extract opportunity details.',
+      error: data?.error || `Could not extract opportunity details (HTTP ${response.status}).`,
     };
   }
   return data;

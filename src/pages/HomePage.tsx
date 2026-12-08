@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, AlertCircle } from 'lucide-react';
+import { Search, AlertCircle, X } from 'lucide-react';
 import { OpportunityCard, type HomeViewMode } from '../components/OpportunityCard';
 import { OpportunityMediaImage } from '../components/OpportunityMediaImage';
 import { useAuth } from '../context/AuthContext';
@@ -12,9 +12,16 @@ import {
 } from '../lib/opportunities';
 import { useRouter } from '../lib/router';
 import { getYouTubeEmbedUrl } from '../lib/validation';
-import type { Opportunity, OpportunityType, Organization } from '../types/models';
+import type {
+  Opportunity,
+  OpportunityType,
+  Organization,
+  RemoteParticipationMode,
+} from '../types/models';
 
 type TypeFilter = 'all' | OpportunityType;
+type RemoteFilter = 'all' | RemoteParticipationMode;
+type SortOption = 'soonest' | 'latest' | 'title';
 
 export const HomePage: React.FC = () => {
   const { firebaseUser, isVerifiedUser } = useAuth();
@@ -30,6 +37,9 @@ export const HomePage: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [remoteFilter, setRemoteFilter] = useState<RemoteFilter>('all');
+  const [countryFilter, setCountryFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<SortOption>('soonest');
   const [viewMode, setViewMode] = useState<HomeViewMode>('combined');
   const [showExpired, setShowExpired] = useState(false);
 
@@ -65,11 +75,33 @@ export const HomePage: React.FC = () => {
     return () => unsub();
   }, [isVerifiedUser, firebaseUser]);
 
-  const filteredOpportunities = useMemo(() => {
-    const queryLower = searchTerm.trim().toLowerCase();
+  const availableCountries = useMemo(() => {
+    const set = new Set<string>();
+    for (const opp of opportunities) {
+      const clean = opp.country?.trim();
+      if (clean) set.add(clean);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [opportunities]);
 
-    return opportunities.filter((item) => {
+  const filteredOpportunities = useMemo(() => {
+    const tokens = searchTerm
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const matched = opportunities.filter((item) => {
       if (typeFilter !== 'all' && item.type !== typeFilter) {
+        return false;
+      }
+
+      const itemRemote = resolveRemoteMode(item);
+      if (remoteFilter !== 'all' && itemRemote !== remoteFilter) {
+        return false;
+      }
+
+      if (countryFilter !== 'all' && item.country?.trim() !== countryFilter) {
         return false;
       }
 
@@ -77,27 +109,38 @@ export const HomePage: React.FC = () => {
         return false;
       }
 
-      if (!queryLower) return true;
+      if (tokens.length === 0) return true;
 
       const haystack = [
         item.title,
+        item.type,
         item.location,
         item.country,
         item.summary,
         item.eligibility,
         item.organizationName,
-        resolveRemoteMode(item) === 'both'
+        itemRemote === 'both'
           ? 'both hybrid remote on-site onsite'
-          : resolveRemoteMode(item) === 'remote'
-          ? 'remote'
-          : 'on-site onsite',
+          : itemRemote === 'remote'
+          ? 'remote online'
+          : 'on-site onsite in-person',
       ]
         .join(' ')
         .toLowerCase();
 
-      return haystack.includes(queryLower);
+      return tokens.every((token) => haystack.includes(token));
     });
-  }, [opportunities, typeFilter, viewMode, searchTerm]);
+
+    if (sortBy === 'latest') {
+      return [...matched].sort(
+        (a, b) => (b.deadline?.toMillis() ?? 0) - (a.deadline?.toMillis() ?? 0)
+      );
+    }
+    if (sortBy === 'title') {
+      return [...matched].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return matched;
+  }, [opportunities, typeFilter, remoteFilter, countryFilter, viewMode, searchTerm, sortBy]);
 
   const handleToggleSave = async (opportunityId: string) => {
     if (!isVerifiedUser || !firebaseUser) {
@@ -163,12 +206,22 @@ export const HomePage: React.FC = () => {
             />
             <input
               id="opportunity-search"
-              type="search"
+              type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by title, location, or keyword..."
-              className="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-xl border border-[#14402A]/20 bg-white text-[#14402A] placeholder:text-[#14402A]/55"
+              placeholder="Search by title, country, remote, or keywords..."
+              className="w-full min-h-[44px] pl-11 pr-10 py-2 rounded-xl border border-[#14402A]/20 bg-white text-[#14402A] placeholder:text-[#14402A]/55"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                aria-label="Clear directory search"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#14402A]/60 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           {/* View Switch */}
@@ -225,13 +278,83 @@ export const HomePage: React.FC = () => {
             <span>Show expired</span>
           </label>
         </div>
+
+        {/* Remote Mode, Country & Sort Filters */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Filter by remote participation" className="inline-flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { value: 'all', label: 'Any format' },
+                { value: 'onsite', label: 'On-site' },
+                { value: 'remote', label: 'Remote' },
+                { value: 'both', label: 'Both' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={remoteFilter === opt.value}
+                onClick={() => setRemoteFilter(opt.value)}
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
+                  remoteFilter === opt.value
+                    ? 'bg-[#2E7D4F] text-white border-[#2E7D4F]'
+                    : 'bg-white text-[#14402A]/85 border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {availableCountries.length > 0 && (
+            <div>
+              <label htmlFor="country-filter" className="sr-only">
+                Filter by country
+              </label>
+              <select
+                id="country-filter"
+                value={countryFilter}
+                onChange={(e) => setCountryFilter(e.target.value)}
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs sm:text-sm font-medium text-[#14402A]"
+              >
+                <option value="all">All countries</option>
+                {availableCountries.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="sort-opportunities" className="sr-only">
+              Sort opportunities
+            </label>
+            <select
+              id="sort-opportunities"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs sm:text-sm font-medium text-[#14402A]"
+            >
+              <option value="soonest">Sort: Soonest deadline</option>
+              <option value="latest">Sort: Latest deadline</option>
+              <option value="title">Sort: Title (A–Z)</option>
+            </select>
+          </div>
+        </div>
       </section>
 
       {/* Results Status */}
       {!loading && !error && (
         <p className="text-sm text-[#14402A]/75 m-0 tabular-nums">
           Showing {filteredOpportunities.length}{' '}
-          {filteredOpportunities.length === 1 ? 'opportunity' : 'opportunities'}, sorted by soonest deadline.
+          {filteredOpportunities.length === 1 ? 'opportunity' : 'opportunities'},{' '}
+          {sortBy === 'soonest'
+            ? 'sorted by soonest deadline.'
+            : sortBy === 'latest'
+            ? 'sorted by latest deadline.'
+            : 'sorted alphabetically by title.'}
         </p>
       )}
 
@@ -254,14 +377,22 @@ export const HomePage: React.FC = () => {
           <p className="text-sm text-[#14402A]/80 max-w-md mx-auto mb-4">
             {opportunities.length === 0
               ? 'No active opportunities are published yet. Verified contributors can submit listings, or you can run the seed script to add sample listings.'
-              : 'Try clearing your search terms, switching view modes, or checking "Show expired".'}
+              : 'Try clearing your search terms, adjusting filters, switching view modes, or checking "Show expired".'}
           </p>
-          {(searchTerm || typeFilter !== 'all' || viewMode !== 'combined') && (
+          {(searchTerm ||
+            typeFilter !== 'all' ||
+            remoteFilter !== 'all' ||
+            countryFilter !== 'all' ||
+            sortBy !== 'soonest' ||
+            viewMode !== 'combined') && (
             <button
               type="button"
               onClick={() => {
                 setSearchTerm('');
                 setTypeFilter('all');
+                setRemoteFilter('all');
+                setCountryFilter('all');
+                setSortBy('soonest');
                 setViewMode('combined');
               }}
               className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A]"

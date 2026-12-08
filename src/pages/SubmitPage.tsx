@@ -5,7 +5,9 @@ import {
   CheckCircle2,
   ExternalLink,
   Loader2,
+  RotateCcw,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -59,6 +61,21 @@ export const SubmitPage: React.FC = () => {
   const [extractError, setExtractError] = useState<string | null>(null);
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
   const [extractedSources, setExtractedSources] = useState<ExtractedGroundingSource[]>([]);
+  const [missingAfterExtract, setMissingAfterExtract] = useState<string[]>([]);
+  const [previousSnapshot, setPreviousSnapshot] = useState<{
+    title: string;
+    type: OpportunityType;
+    location: string;
+    country: string;
+    remoteMode: RemoteParticipationMode;
+    deadlineDate: string;
+    eligibility: string;
+    summary: string;
+    officialLink: string;
+    videoUrl: string;
+    selectedOrgId: string;
+    organizationName: string;
+  } | null>(null);
 
   useEffect(() => {
     fetchOrganizationsMap()
@@ -83,17 +100,54 @@ export const SubmitPage: React.FC = () => {
     }
   };
 
+  const handleUndoExtract = () => {
+    if (!previousSnapshot) return;
+    setTitle(previousSnapshot.title);
+    setType(previousSnapshot.type);
+    setLocation(previousSnapshot.location);
+    setCountry(previousSnapshot.country);
+    setRemoteMode(previousSnapshot.remoteMode);
+    setDeadlineDate(previousSnapshot.deadlineDate);
+    setEligibility(previousSnapshot.eligibility);
+    setSummary(previousSnapshot.summary);
+    setOfficialLink(previousSnapshot.officialLink);
+    setVideoUrl(previousSnapshot.videoUrl);
+    setSelectedOrgId(previousSnapshot.selectedOrgId);
+    setOrganizationName(previousSnapshot.organizationName);
+    setPreviousSnapshot(null);
+    setExtractStatus(null);
+    setExtractedSources([]);
+    setMissingAfterExtract([]);
+    setExtractError(null);
+  };
+
   const handleAiExtract = async () => {
     if (!firebaseUser) return;
     const cleanQuery = aiQuery.trim();
     setExtractError(null);
     setExtractStatus(null);
+    setMissingAfterExtract([]);
     setError(null);
 
     if (cleanQuery.length < 3) {
       setExtractError('Enter an opportunity name or paste an official https:// link to search.');
       return;
     }
+
+    const snapshotBefore = {
+      title,
+      type,
+      location,
+      country,
+      remoteMode,
+      deadlineDate,
+      eligibility,
+      summary,
+      officialLink,
+      videoUrl,
+      selectedOrgId,
+      organizationName,
+    };
 
     setExtracting(true);
     try {
@@ -111,6 +165,16 @@ export const SubmitPage: React.FC = () => {
         );
         return;
       }
+
+      setPreviousSnapshot(snapshotBefore);
+
+      const nextTitle = d.title || title;
+      const nextLocation = d.location || location;
+      const nextCountry = d.country || country;
+      const nextDeadline = d.deadlineDate || deadlineDate;
+      const nextSummary = d.summary || summary;
+      const nextEligibility = d.eligibility || eligibility;
+      const nextLink = d.officialLink || officialLink;
 
       if (d.title) setTitle(d.title);
       if (d.type) setType(d.type);
@@ -135,6 +199,16 @@ export const SubmitPage: React.FC = () => {
           setOrganizationName(d.organizationName);
         }
       }
+
+      const missing: string[] = [];
+      if (!nextTitle.trim()) missing.push('Title');
+      if (!nextDeadline.trim()) missing.push('Deadline');
+      if (!nextLocation.trim()) missing.push('Location');
+      if (!nextCountry.trim()) missing.push('Country');
+      if (!nextSummary.trim()) missing.push('Summary');
+      if (!nextEligibility.trim()) missing.push('Eligibility');
+      if (!nextLink.trim()) missing.push('Official link');
+      setMissingAfterExtract(missing);
 
       setExtractedSources(d.sources);
       setExtractStatus(
@@ -296,6 +370,8 @@ export const SubmitPage: React.FC = () => {
               setExtractError(null);
               setExtractStatus(null);
               setExtractedSources([]);
+              setMissingAfterExtract([]);
+              setPreviousSnapshot(null);
             }}
             className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#14402A]/25 text-[#14402A] font-semibold hover:bg-[#F4F9F5]"
           >
@@ -336,24 +412,39 @@ export const SubmitPage: React.FC = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2.5">
-          <label htmlFor="ai-search-query" className="sr-only">
-            Search opportunity name or official URL to auto-fill
-          </label>
-          <input
-            id="ai-search-query"
-            type="search"
-            maxLength={500}
-            value={aiQuery}
-            onChange={(e) => setAiQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                if (!extracting) void handleAiExtract();
-              }
-            }}
-            placeholder="e.g., Chevening Scholarships or https://www.chevening.org/..."
-            className="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm text-[#14402A]"
-          />
+          <div className="relative flex-1">
+            <label htmlFor="ai-search-query" className="sr-only">
+              Search opportunity name or official URL to auto-fill
+            </label>
+            <input
+              id="ai-search-query"
+              type="text"
+              maxLength={500}
+              value={aiQuery}
+              onChange={(e) => setAiQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (!extracting) void handleAiExtract();
+                }
+              }}
+              placeholder="e.g., Chevening Scholarships or https://www.chevening.org/..."
+              className="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm text-[#14402A]"
+            />
+            {aiQuery && (
+              <button
+                type="button"
+                aria-label="Clear search query"
+                onClick={() => {
+                  setAiQuery('');
+                  setExtractError(null);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#14402A]/60 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             disabled={extracting}
@@ -389,10 +480,30 @@ export const SubmitPage: React.FC = () => {
             role="status"
             className="p-3 rounded-lg bg-white border border-[#2E7D4F]/30 text-xs text-[#14402A] space-y-2"
           >
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{extractStatus}</span>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{extractStatus}</span>
+              </div>
+              {previousSnapshot && (
+                <button
+                  type="button"
+                  onClick={handleUndoExtract}
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#14402A]/20 text-[#14402A] font-semibold hover:bg-[#F4F9F5] whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Undo</span>
+                </button>
+              )}
             </div>
+            {missingAfterExtract.length > 0 && (
+              <div className="p-2 rounded-md bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  <strong>Still needed:</strong> {missingAfterExtract.join(', ')} — please check the official link and fill in manually.
+                </span>
+              </div>
+            )}
             {extractedSources.length > 0 && (
               <div className="pt-1.5 border-t border-[#14402A]/10">
                 <p className="font-semibold text-[#14402A]/80 m-0 mb-1">
