@@ -30,7 +30,7 @@ const ProtectedRoute: React.FC<{
 
   if (authLoading || !isVerifiedUser) {
     return (
-      <div className="py-12 text-center text-sm text-[#14402A]/80" role="status">
+      <div className="py-12 text-center text-sm text-[#5C4028]" role="status">
         Checking your session...
       </div>
     );
@@ -38,15 +38,15 @@ const ProtectedRoute: React.FC<{
 
   if (allowedRoles && !allowedRoles.includes(role)) {
     return (
-      <section className="max-w-lg mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 shadow-sm">
-        <h1 className="text-2xl font-bold mb-2">Access restricted</h1>
-        <p className="text-sm text-[#14402A]/85 mb-4">
+      <section className="max-w-lg mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 shadow-sm">
+        <h1 className="text-2xl font-bold mb-2 text-[#3B2818]">Access restricted</h1>
+        <p className="text-sm text-[#5C4028] mb-4">
           Your account role does not have permission to view this page.
         </p>
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white font-semibold hover:bg-[#14402A]"
+          className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white font-semibold hover:bg-[#3B2818]"
         >
           Return Home
         </button>

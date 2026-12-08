@@ -30,11 +30,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     `min-h-[44px] inline-flex items-center px-1 text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
       pathname === path
         ? 'border-[#2E7D4F] text-[#14402A] font-semibold'
-        : 'border-transparent text-[#14402A]/80 hover:text-[#14402A] hover:border-[#5FAE6E]'
+        : 'border-transparent text-[#5C4028] hover:text-[#14402A] hover:border-[#5FAE6E]'
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F9F5] text-[#14402A]">
+    <div className="min-h-screen flex flex-col bg-[#F5EFE6] text-[#3B2818]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#14402A] focus:text-white focus:rounded-lg"
@@ -43,15 +43,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       </a>
 
       {/* Sticky Top Navigation (3 zones) */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#14402A]/12">
+      <header className="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-sm border-b border-[#5C4028]/15">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand mark */}
           <a
             href="/"
             onClick={(e) => handleNavClick(e, '/')}
-            className="inline-flex items-center gap-2.5 min-h-[44px] text-lg sm:text-xl font-bold tracking-tight text-[#14402A] whitespace-nowrap shrink-0 font-heading"
+            className="inline-flex items-center gap-2.5 min-h-[44px] text-lg sm:text-xl font-bold tracking-tight text-[#3B2818] whitespace-nowrap shrink-0 font-heading"
           >
-            <SeedlingLogo className="w-7 h-7 text-[#14402A]" />
+            <SeedlingLogo className="w-7 h-7" />
             <span>Opportunity Hub</span>
           </a>
 
@@ -122,8 +122,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#14402A]/12 bg-white pb-20 md:pb-6">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#14402A]/80">
+      <footer className="border-t border-[#5C4028]/18 bg-[#EAE0D0] pb-20 md:pb-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#4A3222]">
           <p className="m-0">
             Opportunity Hub aggregates official education, work, and internship links. Applicants never pay to apply.
           </p>
@@ -149,7 +149,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* Mobile Bottom Navigation (compact <= 64px for thumb ergonomics) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#14402A]/15"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#5C4028]/18"
       >
         <div
           className={`grid h-16 items-center ${
@@ -160,7 +160,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             href="/"
             onClick={(e) => handleNavClick(e, '/')}
             className={`min-h-[44px] flex flex-col items-center justify-center text-[11px] font-medium ${
-              pathname === '/' ? 'text-[#2E7D4F] font-semibold' : 'text-[#14402A]/75'
+              pathname === '/' ? 'text-[#2E7D4F] font-semibold' : 'text-[#5C4028]'
             }`}
           >
             <Home className="w-5 h-5 mb-0.5" aria-hidden="true" />
@@ -171,7 +171,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             href="/submit"
             onClick={(e) => handleNavClick(e, '/submit')}
             className={`min-h-[44px] flex flex-col items-center justify-center text-[11px] font-medium ${
-              pathname === '/submit' ? 'text-[#2E7D4F] font-semibold' : 'text-[#14402A]/75'
+              pathname === '/submit' ? 'text-[#2E7D4F] font-semibold' : 'text-[#5C4028]'
             }`}
           >
             <PlusCircle className="w-5 h-5 mb-0.5" aria-hidden="true" />
@@ -183,7 +183,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               href="/my-submissions"
               onClick={(e) => handleNavClick(e, '/my-submissions')}
               className={`min-h-[44px] flex flex-col items-center justify-center text-[11px] font-medium ${
-                pathname === '/my-submissions' ? 'text-[#2E7D4F] font-semibold' : 'text-[#14402A]/75'
+                pathname === '/my-submissions' ? 'text-[#2E7D4F] font-semibold' : 'text-[#5C4028]'
               }`}
             >
               <FolderCheck className="w-5 h-5 mb-0.5" aria-hidden="true" />
@@ -198,7 +198,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               className={`min-h-[44px] flex flex-col items-center justify-center text-[11px] font-medium ${
                 pathname === '/moderation' || pathname === '/admin'
                   ? 'text-[#2E7D4F] font-semibold'
-                  : 'text-[#14402A]/75'
+                  : 'text-[#5C4028]'
               }`}
             >
               <ShieldCheck className="w-5 h-5 mb-0.5" aria-hidden="true" />
@@ -212,7 +212,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             className={`min-h-[44px] flex flex-col items-center justify-center text-[11px] font-medium ${
               pathname === '/account' || pathname === '/login'
                 ? 'text-[#2E7D4F] font-semibold'
-                : 'text-[#14402A]/75'
+                : 'text-[#5C4028]'
             }`}
           >
             {isVerifiedUser ? (

@@ -251,8 +251,8 @@ export const ReviewQueuePage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">Review queue</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">Review queue</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Inspect every field, open the official source link, verify source name and date checked, then approve, request changes, or reject.
           </p>
         </div>
@@ -260,7 +260,7 @@ export const ReviewQueuePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/guide')}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] whitespace-nowrap"
           >
             Moderator guide
           </button>
@@ -268,7 +268,7 @@ export const ReviewQueuePage: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => void loadQueue()}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] whitespace-nowrap"
           >
             Refresh
           </button>
@@ -280,7 +280,7 @@ export const ReviewQueuePage: React.FC = () => {
         <div
           role="group"
           aria-label="Filter queue by status"
-          className="inline-flex items-center p-1 rounded-lg bg-white border border-[#14402A]/15 self-start"
+          className="inline-flex items-center p-1 rounded-lg bg-[#FFFDF9] border border-[#5C4028]/18 self-start"
         >
           {(
             [
@@ -297,7 +297,7 @@ export const ReviewQueuePage: React.FC = () => {
               className={`min-h-[38px] px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
                 filter === tab.id
                   ? 'bg-[#14402A] text-white'
-                  : 'text-[#14402A]/80 hover:bg-[#F4F9F5]'
+                  : 'text-[#5C4028] hover:bg-[#EFE6D8]'
               }`}
             >
               {tab.label}
@@ -310,7 +310,7 @@ export const ReviewQueuePage: React.FC = () => {
             Search review queue
           </label>
           <Search
-            className="w-4 h-4 text-[#14402A]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[#6E5038] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -319,7 +319,7 @@ export const ReviewQueuePage: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search title, org, country..."
-            className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+            className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
           />
         </div>
       </div>
@@ -337,7 +337,7 @@ export const ReviewQueuePage: React.FC = () => {
       {statusMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-[#F4F9F5] border border-[#5FAE6E]/60 text-sm text-[#14402A] flex items-start gap-2.5"
+          className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5FAE6E]/60 text-sm text-[#3B2818] flex items-start gap-2.5"
         >
           <CheckCircle2 className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -345,13 +345,13 @@ export const ReviewQueuePage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="bg-white border border-[#14402A]/15 rounded-xl p-8 text-center text-sm text-[#14402A]/75" role="status">
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-8 text-center text-sm text-[#5C4028]" role="status">
           Loading review queue...
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="bg-white border border-[#14402A]/15 rounded-xl p-8 text-center space-y-2">
-          <h2 className="text-lg font-bold m-0">No items waiting in this queue</h2>
-          <p className="text-sm text-[#14402A]/75 m-0">
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-8 text-center space-y-2">
+          <h2 className="text-lg font-bold m-0 text-[#3B2818]">No items waiting in this queue</h2>
+          <p className="text-sm text-[#5C4028] m-0">
             {items.length === 0
               ? 'All pending and needs-changes opportunities have been reviewed.'
               : 'No matching entries found for your current search or filter.'}
@@ -383,12 +383,12 @@ export const ReviewQueuePage: React.FC = () => {
             return (
               <article
                 key={opp.id}
-                className="bg-white border border-[#14402A]/15 rounded-xl p-5 sm:p-6 space-y-5"
+                className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-5 sm:p-6 space-y-5"
               >
                 {/* Header & Kicker */}
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                   <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[#14402A]/75">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[#5C4028]">
                       <span className="text-[#2E7D4F]">
                         {formatOpportunityType(opp.type)}
                       </span>
@@ -397,7 +397,7 @@ export const ReviewQueuePage: React.FC = () => {
                         className={
                           opp.status === 'needs_changes'
                             ? 'text-amber-800'
-                            : 'text-[#14402A]'
+                            : 'text-[#3B2818]'
                         }
                       >
                         Status: {opp.status.replace('_', ' ')}
@@ -415,10 +415,10 @@ export const ReviewQueuePage: React.FC = () => {
                       )}
                     </div>
 
-                    <h2 className="text-xl font-bold m-0">{opp.title}</h2>
-                    <p className="text-sm text-[#14402A]/80 m-0">
+                    <h2 className="text-xl font-bold m-0 text-[#3B2818]">{opp.title}</h2>
+                    <p className="text-sm text-[#5C4028] m-0">
                       Organization:{' '}
-                      <strong>{opp.organizationName || 'Not specified'}</strong>
+                      <strong className="text-[#3B2818]">{opp.organizationName || 'Not specified'}</strong>
                     </p>
                   </div>
 
@@ -427,7 +427,7 @@ export const ReviewQueuePage: React.FC = () => {
                       href={safeOfficialLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[42px] px-4 py-2 rounded-lg bg-[#14402A] text-white text-sm font-semibold hover:bg-[#2E7D4F] inline-flex items-center gap-1.5 self-start whitespace-nowrap shrink-0"
+                      className="min-h-[42px] px-4 py-2 rounded-lg bg-[#5C4028] text-[#FAF5EE] text-sm font-semibold hover:bg-[#3B2818] inline-flex items-center gap-1.5 self-start whitespace-nowrap shrink-0"
                     >
                       <span>Open official link</span>
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -462,7 +462,7 @@ export const ReviewQueuePage: React.FC = () => {
                       </div>
                     )}
                     {opp.rejectionReason && (
-                      <div className="p-3 rounded-lg bg-[#F4F9F5] border border-[#14402A]/15 text-xs text-[#14402A]">
+                      <div className="p-3 rounded-lg bg-[#EFE6D8] border border-[#5C4028]/18 text-xs text-[#3B2818]">
                         <strong>Previous review note:</strong> {opp.rejectionReason}
                       </div>
                     )}
@@ -470,24 +470,24 @@ export const ReviewQueuePage: React.FC = () => {
                 )}
 
                 {/* Full Field Grid */}
-                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-3 border-y border-[#14402A]/12 text-sm">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-3 border-y border-[#5C4028]/15 text-sm">
                   <div>
-                    <dt className="text-xs font-semibold text-[#14402A]/65">Location</dt>
-                    <dd className="font-semibold mt-0.5">{opp.location}</dd>
+                    <dt className="text-xs font-semibold text-[#6E5038]">Location</dt>
+                    <dd className="font-semibold text-[#3B2818] mt-0.5">{opp.location}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold text-[#14402A]/65">Country</dt>
-                    <dd className="font-semibold mt-0.5">{opp.country}</dd>
+                    <dt className="text-xs font-semibold text-[#6E5038]">Country</dt>
+                    <dd className="font-semibold text-[#3B2818] mt-0.5">{opp.country}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold text-[#14402A]/65">Remote participation</dt>
-                    <dd className="font-semibold mt-0.5">{formatRemoteParticipation(opp)}</dd>
+                    <dt className="text-xs font-semibold text-[#6E5038]">Remote participation</dt>
+                    <dd className="font-semibold text-[#3B2818] mt-0.5">{formatRemoteParticipation(opp)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold text-[#14402A]/65">Deadline</dt>
+                    <dt className="text-xs font-semibold text-[#6E5038]">Deadline</dt>
                     <dd
                       className={`font-semibold tabular-nums mt-0.5 ${
-                        expired ? 'text-red-800' : 'text-[#14402A]'
+                        expired ? 'text-red-800' : 'text-[#3B2818]'
                       }`}
                     >
                       {formatDeadline(opp.deadline)}
@@ -497,32 +497,32 @@ export const ReviewQueuePage: React.FC = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-xs font-semibold text-[#14402A]/65 m-0 mb-1">
+                    <p className="text-xs font-semibold text-[#6E5038] m-0 mb-1">
                       Summary ({opp.summary.length}/400 chars)
                     </p>
-                    <p className="m-0 text-[#14402A]/90 whitespace-pre-line leading-relaxed">
+                    <p className="m-0 text-[#3B2818]/90 whitespace-pre-line leading-relaxed">
                       {opp.summary}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-[#14402A]/65 m-0 mb-1">
+                    <p className="text-xs font-semibold text-[#6E5038] m-0 mb-1">
                       Eligibility
                     </p>
-                    <p className="m-0 text-[#14402A]/90 whitespace-pre-line leading-relaxed">
+                    <p className="m-0 text-[#3B2818]/90 whitespace-pre-line leading-relaxed">
                       {opp.eligibility}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs text-[#14402A]/80">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs text-[#5C4028]">
                   <div className="break-all">
-                    <span className="font-semibold">Official URL: </span>
+                    <span className="font-semibold text-[#3B2818]">Official URL: </span>
                     {safeOfficialLink ? (
                       <a
                         href={safeOfficialLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#2E7D4F] underline"
+                        className="text-[#2E7D4F] hover:text-[#14402A] underline"
                       >
                         {safeOfficialLink}
                       </a>
@@ -531,13 +531,13 @@ export const ReviewQueuePage: React.FC = () => {
                     )}
                   </div>
                   <div className="break-all">
-                    <span className="font-semibold">Video URL: </span>
+                    <span className="font-semibold text-[#3B2818]">Video URL: </span>
                     {opp.videoUrl ? (
                       <a
                         href={opp.videoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#2E7D4F] underline"
+                        className="text-[#2E7D4F] hover:text-[#14402A] underline"
                       >
                         {opp.videoUrl}
                       </a>
@@ -548,9 +548,9 @@ export const ReviewQueuePage: React.FC = () => {
                 </div>
 
                 {/* Source Information (Required before Approving) */}
-                <div className="p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/12 space-y-3">
+                <div className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/15 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#14402A] m-0">
+                    <p className="text-xs font-bold text-[#3B2818] m-0">
                       Source verification (Source name and Date checked required to approve)
                     </p>
                     <button
@@ -566,7 +566,7 @@ export const ReviewQueuePage: React.FC = () => {
                     <div>
                       <label
                         htmlFor={`src-name-${opp.id}`}
-                        className="block text-xs font-semibold mb-1"
+                        className="block text-xs font-semibold text-[#3B2818] mb-1"
                       >
                         Source name <span className="text-red-700">*</span>
                       </label>
@@ -577,13 +577,13 @@ export const ReviewQueuePage: React.FC = () => {
                         value={currentSource.name}
                         onChange={(e) => updateSourceField(opp.id, 'name', e.target.value)}
                         placeholder="Official organization portal"
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`src-url-${opp.id}`}
-                        className="block text-xs font-semibold mb-1"
+                        className="block text-xs font-semibold text-[#3B2818] mb-1"
                       >
                         Source URL (optional, https://)
                       </label>
@@ -594,13 +594,13 @@ export const ReviewQueuePage: React.FC = () => {
                         value={currentSource.url}
                         onChange={(e) => updateSourceField(opp.id, 'url', e.target.value)}
                         placeholder="https://..."
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`src-date-${opp.id}`}
-                        className="block text-xs font-semibold mb-1"
+                        className="block text-xs font-semibold text-[#3B2818] mb-1"
                       >
                         Date checked <span className="text-red-700">*</span>
                       </label>
@@ -609,7 +609,7 @@ export const ReviewQueuePage: React.FC = () => {
                         type="date"
                         value={currentSource.dateChecked}
                         onChange={(e) => updateSourceField(opp.id, 'dateChecked', e.target.value)}
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm tabular-nums"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818] tabular-nums"
                       />
                     </div>
                   </div>
@@ -620,7 +620,7 @@ export const ReviewQueuePage: React.FC = () => {
                   <div>
                     <label
                       htmlFor={`review-reason-${opp.id}`}
-                      className="block text-xs font-semibold mb-1"
+                      className="block text-xs font-semibold text-[#3B2818] mb-1"
                     >
                       Review reason / note (required for Request changes or Reject)
                     </label>
@@ -633,7 +633,7 @@ export const ReviewQueuePage: React.FC = () => {
                         setReasons((prev) => ({ ...prev, [opp.id]: e.target.value }))
                       }
                       placeholder="Explain what needs fixing or why this listing is rejected..."
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
                     />
                   </div>
 
@@ -669,7 +669,7 @@ export const ReviewQueuePage: React.FC = () => {
                     </button>
 
                     {!sourceReadyForApprove && (
-                      <span className="text-xs text-[#14402A]/75">
+                      <span className="text-xs text-[#5C4028]">
                         Fill in Source name &amp; Date checked above to enable approval.
                       </span>
                     )}

@@ -79,8 +79,8 @@ export const AuditLogPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">Audit log</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">Audit log</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Read-only record of every moderation, import, organization, and role action. Audit entries cannot be edited or deleted.
           </p>
         </div>
@@ -89,7 +89,7 @@ export const AuditLogPage: React.FC = () => {
           type="button"
           disabled={loading}
           onClick={() => void loadLogs()}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] self-start sm:self-auto whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] self-start sm:self-auto whitespace-nowrap"
         >
           Refresh
         </button>
@@ -98,16 +98,16 @@ export const AuditLogPage: React.FC = () => {
       {/* Filters Toolbar */}
       <section
         aria-label="Search audit log by user, action, and date"
-        className="bg-white border border-[#14402A]/15 rounded-xl p-4 space-y-3"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-4 space-y-3"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
-            <label htmlFor="audit-user-search" className="block text-xs font-semibold mb-1">
+            <label htmlFor="audit-user-search" className="block text-xs font-semibold text-[#3B2818] mb-1">
               Search by user or record
             </label>
             <div className="relative">
               <Search
-                className="w-4 h-4 text-[#14402A]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#6E5038] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -116,13 +116,13 @@ export const AuditLogPage: React.FC = () => {
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Name, UID, record, or reason..."
-                className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+                className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="audit-from-date" className="block text-xs font-semibold mb-1">
+            <label htmlFor="audit-from-date" className="block text-xs font-semibold text-[#3B2818] mb-1">
               From date
             </label>
             <input
@@ -130,12 +130,12 @@ export const AuditLogPage: React.FC = () => {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm tabular-nums"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818] tabular-nums"
             />
           </div>
 
           <div>
-            <label htmlFor="audit-to-date" className="block text-xs font-semibold mb-1">
+            <label htmlFor="audit-to-date" className="block text-xs font-semibold text-[#3B2818] mb-1">
               To date
             </label>
             <input
@@ -143,19 +143,19 @@ export const AuditLogPage: React.FC = () => {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm tabular-nums"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818] tabular-nums"
             />
           </div>
 
           <div>
-            <label htmlFor="audit-action-filter" className="block text-xs font-semibold mb-1">
+            <label htmlFor="audit-action-filter" className="block text-xs font-semibold text-[#3B2818] mb-1">
               Action
             </label>
             <select
               id="audit-action-filter"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value as 'all' | AuditAction)}
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             >
               <option value="all">All actions</option>
               {(Object.keys(AUDIT_ACTION_LABELS) as AuditAction[]).map((actionKey) => (
@@ -167,7 +167,7 @@ export const AuditLogPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#14402A]/75 tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4028] tabular-nums">
           <span>
             Showing {filteredEntries.length} of {entries.length} log entries
           </span>
@@ -199,21 +199,21 @@ export const AuditLogPage: React.FC = () => {
       )}
 
       {/* Read-only Audit Table */}
-      <section className="bg-white border border-[#14402A]/15 rounded-xl overflow-hidden">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-[#14402A]/75" role="status">
+          <div className="p-8 text-center text-sm text-[#5C4028]" role="status">
             Loading audit log...
           </div>
         ) : filteredEntries.length === 0 ? (
           <div className="p-8 text-center space-y-2">
-            <History className="w-8 h-8 text-[#14402A]/40 mx-auto" aria-hidden="true" />
-            <p className="text-sm font-semibold m-0">No audit entries match your filters</p>
+            <History className="w-8 h-8 text-[#8B5E34]/60 mx-auto" aria-hidden="true" />
+            <p className="text-sm font-semibold m-0 text-[#3B2818]">No audit entries match your filters</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#14402A]/12 bg-[#F4F9F5]/80 text-xs font-semibold text-[#14402A]/75">
+                <tr className="border-b border-[#5C4028]/14 bg-[#EFE6D8]/90 text-xs font-semibold text-[#5C4028]">
                   <th className="py-2.5 px-4">When</th>
                   <th className="py-2.5 px-3">Who</th>
                   <th className="py-2.5 px-3">What</th>
@@ -225,27 +225,27 @@ export const AuditLogPage: React.FC = () => {
                 {filteredEntries.map((entry) => (
                   <tr
                     key={entry.id}
-                    className="border-b border-[#14402A]/10 last:border-0 hover:bg-[#F4F9F5]/50 align-top"
+                    className="border-b border-[#5C4028]/12 last:border-0 hover:bg-[#EFE6D8]/50 align-top"
                   >
-                    <td className="py-3 px-4 text-xs tabular-nums whitespace-nowrap text-[#14402A]/80">
+                    <td className="py-3 px-4 text-xs tabular-nums whitespace-nowrap text-[#5C4028]">
                       {entry.createdAt?.toDate
                         ? entry.createdAt.toDate().toLocaleString()
                         : 'Pending'}
                     </td>
                     <td className="py-3 px-3">
-                      <p className="text-xs font-semibold m-0">
+                      <p className="text-xs font-semibold m-0 text-[#3B2818]">
                         {entry.actorName || 'Staff member'}
                       </p>
-                      <p className="font-mono text-[11px] text-[#14402A]/65 m-0 mt-0.5 break-all">
+                      <p className="font-mono text-[11px] text-[#6E5038] m-0 mt-0.5 break-all">
                         {entry.actorId}
                       </p>
                     </td>
-                    <td className="py-3 px-3 text-xs font-semibold whitespace-nowrap text-[#14402A]">
+                    <td className="py-3 px-3 text-xs font-semibold whitespace-nowrap text-[#3B2818]">
                       {formatAuditActionLabel(entry.action)}
                     </td>
                     <td className="py-3 px-3">
                       {entry.targetTitle && (
-                        <p className="text-xs font-semibold m-0">{entry.targetTitle}</p>
+                        <p className="text-xs font-semibold m-0 text-[#3B2818]">{entry.targetTitle}</p>
                       )}
                       {entry.fileName && (
                         <p className="text-xs text-[#2E7D4F] font-semibold m-0 mt-0.5">
@@ -255,11 +255,11 @@ export const AuditLogPage: React.FC = () => {
                             : ''}
                         </p>
                       )}
-                      <p className="font-mono text-[11px] text-[#14402A]/65 m-0 mt-0.5 break-all">
+                      <p className="font-mono text-[11px] text-[#6E5038] m-0 mt-0.5 break-all">
                         {entry.targetId}
                       </p>
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#14402A]/90">
+                    <td className="py-3 px-4 text-xs text-[#3B2818]/90">
                       {entry.reason || '—'}
                     </td>
                   </tr>

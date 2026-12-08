@@ -20,10 +20,10 @@ const AdminRoleRestrictedPanel: React.FC<{ title: string; description: string }>
   title,
   description,
 }) => (
-  <section className="bg-white border border-[#14402A]/15 rounded-xl p-6 space-y-2">
-    <p className="text-xs font-semibold text-[#2E7D4F] m-0">Role restriction</p>
-    <h1 className="text-2xl font-bold m-0">{title}</h1>
-    <p className="text-sm text-[#14402A]/80 m-0 max-w-2xl">{description}</p>
+  <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-6 space-y-2">
+    <p className="text-xs font-semibold text-[#7A5230] m-0">Role restriction</p>
+    <h1 className="text-2xl font-bold m-0 text-[#3B2818]">{title}</h1>
+    <p className="text-sm text-[#5C4028] m-0 max-w-2xl">{description}</p>
   </section>
 );
 
@@ -34,7 +34,7 @@ const AdminProtectedContent: React.FC = () => {
   if (authLoading) {
     return (
       <div
-        className="min-h-screen bg-[#F4F9F5] text-[#14402A] flex items-center justify-center p-6 text-sm"
+        className="min-h-screen bg-[#F5EFE6] text-[#3B2818] flex items-center justify-center p-6 text-sm"
         role="status"
       >
         Verifying staff session...

@@ -58,16 +58,16 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F9F5] text-[#14402A] flex">
+    <div className="min-h-screen bg-[#F5EFE6] text-[#3B2818] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-[#14402A] text-white border-r border-[#14402A]">
-        <div className="px-5 py-4 border-b border-white/15 flex items-center gap-2.5">
-          <SeedlingLogo className="w-7 h-7 text-white shrink-0" />
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-[#3B2818] text-[#FAF5EE] border-r border-[#5C4028]">
+        <div className="px-5 py-4 border-b border-[#EAE0D0]/15 flex items-center gap-2.5">
+          <SeedlingLogo className="w-7 h-7 shrink-0" />
           <div className="min-w-0">
-            <span className="font-heading text-base font-bold tracking-tight block leading-tight whitespace-nowrap">
+            <span className="font-heading text-base font-bold tracking-tight block leading-tight whitespace-nowrap text-[#FAF5EE]">
               Opportunity Hub
             </span>
-            <span className="text-xs text-white/75 block">Admin console</span>
+            <span className="text-xs text-[#E8DAC6] block">Admin console</span>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 className={`min-h-[42px] px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2.5 whitespace-nowrap transition-colors ${
                   active
                     ? 'bg-[#2E7D4F] text-white'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
+                    : 'text-[#FAF5EE]/85 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -94,8 +94,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/15 text-xs text-white/75 space-y-1">
-          <p className="m-0 font-semibold text-white/90 capitalize">Role: {role}</p>
+        <div className="p-4 border-t border-[#EAE0D0]/15 text-xs text-[#E8DAC6] space-y-1">
+          <p className="m-0 font-semibold text-[#FAF5EE] capitalize">Role: {role}</p>
           <p className="m-0">Private operations workspace</p>
         </div>
       </aside>
@@ -103,7 +103,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="bg-white border-b border-[#14402A]/15 sticky top-0 z-20">
+        <header className="bg-[#FFFDF9] border-b border-[#5C4028]/18 sticky top-0 z-20">
           <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -111,7 +111,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 aria-label="Open admin navigation"
                 aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#14402A]/20 text-[#14402A] hover:bg-[#F4F9F5]"
+                className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#5C4028]/25 text-[#3B2818] hover:bg-[#EFE6D8]"
               >
                 {mobileMenuOpen ? (
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -121,13 +121,13 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               </button>
 
               <div className="flex items-center gap-2 text-sm min-w-0">
-                <span className="text-[#14402A]/65 hidden sm:inline whitespace-nowrap">
+                <span className="text-[#6E5038] hidden sm:inline whitespace-nowrap">
                   Opportunity Hub Admin
                 </span>
-                <span className="text-[#14402A]/40 hidden sm:inline" aria-hidden="true">
+                <span className="text-[#6E5038]/50 hidden sm:inline" aria-hidden="true">
                   /
                 </span>
-                <span className="font-semibold text-[#14402A] truncate">
+                <span className="font-semibold text-[#3B2818] truncate">
                   {currentItem.label}
                 </span>
               </div>
@@ -139,20 +139,20 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                   name={displayName}
                   photoUrl={firebaseUser?.photoURL}
                   size="sm"
-                  className="border-[#14402A]/20"
+                  className="border-[#5C4028]/25"
                 />
                 <div className="hidden sm:block text-right leading-tight">
-                  <p className="text-sm font-semibold text-[#14402A] m-0 max-w-[160px] truncate">
+                  <p className="text-sm font-semibold text-[#3B2818] m-0 max-w-[160px] truncate">
                     {displayName}
                   </p>
-                  <p className="text-xs text-[#14402A]/70 m-0 capitalize">{role}</p>
+                  <p className="text-xs text-[#6E5038] m-0 capitalize">{role}</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
                 <span>Sign out</span>
@@ -164,7 +164,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           {mobileMenuOpen && (
             <nav
               aria-label="Mobile admin navigation"
-              className="lg:hidden border-t border-[#14402A]/12 bg-[#14402A] text-white px-4 py-3 space-y-1"
+              className="lg:hidden border-t border-[#5C4028]/20 bg-[#3B2818] text-[#FAF5EE] px-4 py-3 space-y-1"
             >
               {visibleItems.map((item) => {
                 const Icon = item.icon;
@@ -176,7 +176,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                     onClick={(e) => handleNavClick(e, item.path)}
                     aria-current={active ? 'page' : undefined}
                     className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2.5 ${
-                      active ? 'bg-[#2E7D4F] text-white' : 'text-white/90 hover:bg-white/10'
+                      active ? 'bg-[#2E7D4F] text-white' : 'text-[#FAF5EE]/90 hover:bg-white/10'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />

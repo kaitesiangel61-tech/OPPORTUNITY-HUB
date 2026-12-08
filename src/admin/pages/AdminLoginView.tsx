@@ -109,25 +109,25 @@ export const AdminLoginView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F9F5] text-[#14402A] flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="min-h-screen bg-[#F5EFE6] text-[#3B2818] flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F4F9F5] border border-[#14402A]/15 flex items-center justify-center shrink-0">
-            <SeedlingLogo className="w-6 h-6 text-[#14402A]" />
+          <div className="w-10 h-10 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/18 flex items-center justify-center shrink-0">
+            <SeedlingLogo className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold leading-tight m-0">Opportunity Hub Admin</h1>
-            <p className="text-xs text-[#14402A]/70 m-0">Private staff operations console</p>
+            <h1 className="text-xl font-bold leading-tight m-0 text-[#3B2818]">Opportunity Hub Admin</h1>
+            <p className="text-xs text-[#5C4028] m-0">Private staff operations console</p>
           </div>
         </div>
 
         {needsVerification && firebaseUser ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/15 flex items-start gap-2.5 text-sm">
+            <div className="p-4 rounded-xl bg-[#EFE6D8] border border-[#2E7D4F]/30 flex items-start gap-2.5 text-sm">
               <MailCheck className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-semibold m-0 mb-1">Verify your email address</p>
-                <p className="text-[#14402A]/80 m-0">
+                <p className="font-semibold m-0 mb-1 text-[#3B2818]">Verify your email address</p>
+                <p className="text-[#5C4028] m-0">
                   Signed in as <strong>{firebaseUser.email}</strong>. Staff access requires a verified email address.
                 </p>
               </div>
@@ -141,7 +141,7 @@ export const AdminLoginView: React.FC = () => {
             )}
 
             {notice && (
-              <div role="status" className="p-3 rounded-lg bg-[#F4F9F5] border border-[#5FAE6E]/50 text-sm text-[#14402A] flex items-start gap-2">
+              <div role="status" className="p-3 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{notice}</span>
               </div>
@@ -160,7 +160,7 @@ export const AdminLoginView: React.FC = () => {
                 type="button"
                 disabled={busy}
                 onClick={handleResend}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] text-sm font-semibold hover:bg-[#F4F9F5] disabled:opacity-60"
+                className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] disabled:opacity-60"
               >
                 Resend verification email
               </button>
@@ -168,7 +168,7 @@ export const AdminLoginView: React.FC = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => void signOut()}
-                className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold text-[#14402A]/80 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+                className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4028] hover:text-[#3B2818] hover:bg-[#EFE6D8]"
               >
                 Sign out
               </button>
@@ -177,8 +177,8 @@ export const AdminLoginView: React.FC = () => {
         ) : mode === 'reset' ? (
           <form onSubmit={handleResetSubmit} className="space-y-4" noValidate>
             <div>
-              <h2 className="text-lg font-bold mb-1">Reset staff password</h2>
-              <p className="text-sm text-[#14402A]/75 m-0">
+              <h2 className="text-lg font-bold mb-1 text-[#3B2818]">Reset staff password</h2>
+              <p className="text-sm text-[#5C4028] m-0">
                 Enter your staff email address to receive a password reset link.
               </p>
             </div>
@@ -191,7 +191,7 @@ export const AdminLoginView: React.FC = () => {
             )}
 
             {notice && (
-              <div role="status" className="p-3 rounded-lg bg-[#F4F9F5] border border-[#5FAE6E]/50 text-sm text-[#14402A] flex items-start gap-2">
+              <div role="status" className="p-3 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{notice}</span>
               </div>
@@ -208,7 +208,7 @@ export const AdminLoginView: React.FC = () => {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
               />
             </div>
 
@@ -227,14 +227,14 @@ export const AdminLoginView: React.FC = () => {
                 setError(null);
                 setNotice(null);
               }}
-              className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/20 text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5]"
+              className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/22 text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8]"
             >
               Back to sign in
             </button>
           </form>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-start gap-2 text-xs text-[#14402A]/75 bg-[#F4F9F5] border border-[#14402A]/10 rounded-lg p-3">
+            <div className="flex items-start gap-2 text-xs text-[#5C4028] bg-[#EFE6D8] border border-[#5C4028]/15 rounded-lg p-3">
               <Lock className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Restricted to authorized Opportunity Hub moderators and administrators.
@@ -260,7 +260,7 @@ export const AdminLoginView: React.FC = () => {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
                 />
               </div>
 
@@ -301,10 +301,10 @@ export const AdminLoginView: React.FC = () => {
 
             <div className="relative py-1">
               <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                <div className="w-full border-t border-[#14402A]/12" />
+                <div className="w-full border-t border-[#5C4028]/15" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-2 text-[#14402A]/60">or</span>
+                <span className="bg-[#FFFDF9] px-2 text-[#5C4028]/75">or</span>
               </div>
             </div>
 
@@ -312,7 +312,7 @@ export const AdminLoginView: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={handleGoogleLogin}
-              className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] text-sm font-semibold hover:bg-[#F4F9F5] disabled:opacity-60"
+              className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] disabled:opacity-60"
             >
               Sign in with Google
             </button>

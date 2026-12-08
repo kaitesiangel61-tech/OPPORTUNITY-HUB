@@ -58,11 +58,11 @@ export const OpportunityMediaImage: React.FC<OpportunityMediaImageProps> = ({
   const renderFallbackIcon = () => {
     switch (slot) {
       case 'education':
-        return <GraduationCap className="w-8 h-8 text-[#2E7D4F]" aria-hidden="true" />;
+        return <GraduationCap className="w-8 h-8 text-[#7A5230]" aria-hidden="true" />;
       case 'work':
-        return <Briefcase className="w-8 h-8 text-[#2E7D4F]" aria-hidden="true" />;
+        return <Briefcase className="w-8 h-8 text-[#7A5230]" aria-hidden="true" />;
       case 'internships':
-        return <Compass className="w-8 h-8 text-[#2E7D4F]" aria-hidden="true" />;
+        return <Compass className="w-8 h-8 text-[#7A5230]" aria-hidden="true" />;
       default:
         return <Sprout className="w-8 h-8 text-[#2E7D4F]" aria-hidden="true" />;
     }
@@ -73,16 +73,16 @@ export const OpportunityMediaImage: React.FC<OpportunityMediaImageProps> = ({
       <div
         role="img"
         aria-label={alt || config.defaultAlt}
-        className={`bg-[#F4F9F5] border border-[#14402A]/15 flex flex-col items-center justify-center gap-2 p-4 text-center ${className}`}
+        className={`bg-[#EFE6D8] border border-[#5C4028]/18 flex flex-col items-center justify-center gap-2 p-4 text-center ${className}`}
       >
         {renderFallbackIcon()}
-        <span className="text-xs font-semibold text-[#14402A]/80">{config.label}</span>
+        <span className="text-xs font-semibold text-[#5C4028]">{config.label}</span>
       </div>
     );
   }
 
   return (
-    <div className={`overflow-hidden bg-[#F4F9F5] ${className}`}>
+    <div className={`overflow-hidden bg-[#EFE6D8] ${className}`}>
       <img
         src={config.src}
         alt={alt || config.defaultAlt}

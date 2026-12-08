@@ -47,10 +47,10 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   };
 
   return (
-    <article className="bg-white border border-[#14402A]/15 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+    <article className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
       <div className="space-y-3">
         {/* Clean unboxed metadata kicker */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#14402A]/75">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#5C4028]/85">
           <span className="font-semibold text-[#2E7D4F]">
             {formatOpportunityType(opportunity.type)}
           </span>
@@ -77,7 +77,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           )}
         </div>
 
-        <h2 className="text-xl font-bold leading-snug">
+        <h2 className="text-xl font-bold leading-snug text-[#3B2818]">
           <a
             href={detailPath}
             onClick={handleDetailClick}
@@ -88,14 +88,14 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         </h2>
 
         {opportunity.organizationName && (
-          <p className="text-sm font-medium text-[#14402A]/80 m-0">
+          <p className="text-sm font-medium text-[#5C4028] m-0">
             {opportunity.organizationName}
           </p>
         )}
 
         {/* Video explainer section for Videos or Combined modes */}
         {showVideoEmbed && embedUrl && (
-          <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#14402A]/10 bg-[#F4F9F5]">
+          <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#5C4028]/15 bg-[#EFE6D8]">
             <iframe
               src={embedUrl}
               title={`Video explainer for ${opportunity.title}`}
@@ -119,24 +119,24 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             <OpportunityMediaImage
               slot={opportunity.type}
               alt=""
-              className="aspect-[4/3] w-full rounded-xl border border-[#14402A]/10"
+              className="aspect-[4/3] w-full rounded-xl border border-[#5C4028]/15"
             />
           </a>
         )}
 
         {/* Written summary for Listings or Combined modes */}
         {viewMode !== 'videos' && (
-          <p className="text-sm text-[#14402A]/85 leading-relaxed m-0">
+          <p className="text-sm text-[#3B2818]/85 leading-relaxed m-0">
             {opportunity.summary}
           </p>
         )}
       </div>
 
       {/* Footer metadata and actions */}
-      <div className="pt-3 border-t border-[#14402A]/10 flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-3 border-t border-[#5C4028]/12 flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm">
-          <span className="text-[#14402A]/70">Deadline: </span>
-          <span className={`font-semibold tabular-nums ${expired ? 'text-red-800' : 'text-[#14402A]'}`}>
+          <span className="text-[#5C4028]/80">Deadline: </span>
+          <span className={`font-semibold tabular-nums ${expired ? 'text-red-800' : 'text-[#3B2818]'}`}>
             {formatDeadline(opportunity.deadline)}
           </span>
         </div>
@@ -149,8 +149,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             onClick={() => onToggleSave(opportunity.id)}
             className={`min-h-[44px] px-3.5 py-2 rounded-lg border text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               isSaved
-                ? 'border-[#2E7D4F] bg-[#F4F9F5] text-[#14402A]'
-                : 'border-[#14402A]/20 bg-white text-[#14402A] hover:bg-[#F4F9F5]'
+                ? 'border-[#2E7D4F] bg-[#E8F3EC] text-[#14402A]'
+                : 'border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] hover:bg-[#EFE6D8]'
             }`}
           >
             <Bookmark

@@ -187,8 +187,8 @@ export const ModerationPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1">Moderation queue</h1>
-        <p className="text-sm text-[#14402A]/80 m-0">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-1 text-[#3B2818]">Moderation queue</h1>
+        <p className="text-sm text-[#5C4028] m-0">
           Review submitted opportunities, verify zero-fee compliance, edit details, and log every decision.
         </p>
       </div>
@@ -205,7 +205,7 @@ export const ModerationPage: React.FC = () => {
             className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold border whitespace-nowrap transition-colors ${
               tab === t.id
                 ? 'bg-[#14402A] text-white border-[#14402A]'
-                : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
             }`}
           >
             {t.label}
@@ -216,7 +216,7 @@ export const ModerationPage: React.FC = () => {
       {statusMessage && (
         <div
           role="status"
-          className="p-3.5 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+          className="p-3.5 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2"
         >
           <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -237,9 +237,9 @@ export const ModerationPage: React.FC = () => {
       {editingOpp && editForm && (
         <section
           aria-labelledby="edit-listing-heading"
-          className="bg-white border border-[#2E7D4F] rounded-2xl p-6 shadow-sm space-y-4"
+          className="bg-[#FFFDF9] border border-[#2E7D4F] rounded-2xl p-6 shadow-sm space-y-4"
         >
-          <h2 id="edit-listing-heading" className="text-xl font-bold">
+          <h2 id="edit-listing-heading" className="text-xl font-bold text-[#3B2818]">
             Edit listing: {editingOpp.title}
           </h2>
           <form onSubmit={handleSaveEdit} className="space-y-4">
@@ -255,7 +255,7 @@ export const ModerationPage: React.FC = () => {
                   maxLength={FIELD_LIMITS.OPP_TITLE_MAX}
                   value={editForm.title}
                   onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
               <div>
@@ -266,7 +266,7 @@ export const ModerationPage: React.FC = () => {
                   id="edit-type"
                   value={editForm.type}
                   onChange={(e) => setEditForm({ ...editForm, type: e.target.value as OpportunityType })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 >
                   <option value="education">Education</option>
                   <option value="work">Work</option>
@@ -283,7 +283,7 @@ export const ModerationPage: React.FC = () => {
                   required
                   value={editForm.location}
                   onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
               <div>
@@ -296,7 +296,7 @@ export const ModerationPage: React.FC = () => {
                   required
                   value={editForm.country}
                   onChange={(e) => setEditForm({ ...editForm, country: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
               <div>
@@ -309,7 +309,7 @@ export const ModerationPage: React.FC = () => {
                   required
                   value={editForm.deadlineDate}
                   onChange={(e) => setEditForm({ ...editForm, deadlineDate: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
               <div>
@@ -322,7 +322,7 @@ export const ModerationPage: React.FC = () => {
                   maxLength={FIELD_LIMITS.OPP_ORG_NAME_MAX}
                   value={editForm.organizationName}
                   onChange={(e) => setEditForm({ ...editForm, organizationName: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
             </div>
@@ -332,7 +332,7 @@ export const ModerationPage: React.FC = () => {
               <div
                 role="group"
                 aria-label="Remote participation"
-                className="grid grid-cols-3 gap-2 max-w-md p-1 rounded-xl border border-[#14402A]/20 bg-[#F4F9F5]"
+                className="grid grid-cols-3 gap-2 max-w-md p-1 rounded-xl border border-[#5C4028]/20 bg-[#EFE6D8]"
               >
                 {(
                   [
@@ -357,7 +357,7 @@ export const ModerationPage: React.FC = () => {
                       className={`min-h-[40px] px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
                         active
                           ? 'bg-[#2E7D4F] text-white'
-                          : 'text-[#14402A]/85 hover:bg-white/70'
+                          : 'text-[#3B2818]/85 hover:bg-[#FFFDF9]/80'
                       }`}
                     >
                       {opt.label}
@@ -377,7 +377,7 @@ export const ModerationPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_SUMMARY_MAX}
                 value={editForm.summary}
                 onChange={(e) => setEditForm({ ...editForm, summary: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-[#14402A]/25"
+                className="w-full px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
               />
             </div>
 
@@ -391,7 +391,7 @@ export const ModerationPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_ELIGIBILITY_MAX}
                 value={editForm.eligibility}
                 onChange={(e) => setEditForm({ ...editForm, eligibility: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-[#14402A]/25"
+                className="w-full px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
               />
             </div>
 
@@ -406,7 +406,7 @@ export const ModerationPage: React.FC = () => {
                   required
                   value={editForm.officialLink}
                   onChange={(e) => setEditForm({ ...editForm, officialLink: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
               <div>
@@ -418,7 +418,7 @@ export const ModerationPage: React.FC = () => {
                   type="url"
                   value={editForm.videoUrl}
                   onChange={(e) => setEditForm({ ...editForm, videoUrl: e.target.value })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                 />
               </div>
             </div>
@@ -437,7 +437,7 @@ export const ModerationPage: React.FC = () => {
                   setEditingOpp(null);
                   setEditForm(null);
                 }}
-                className="min-h-[44px] px-5 py-2 rounded-lg border border-[#14402A]/25 font-semibold hover:bg-[#F4F9F5]"
+                className="min-h-[44px] px-5 py-2 rounded-lg border border-[#5C4028]/25 font-semibold hover:bg-[#EFE6D8]"
               >
                 Cancel
               </button>
@@ -447,19 +447,19 @@ export const ModerationPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="py-10 text-center text-sm text-[#14402A]/75" role="status">
+        <div className="py-10 text-center text-sm text-[#5C4028]" role="status">
           Loading...
         </div>
       ) : tab === 'audit' ? (
         auditLogs.length === 0 ? (
-          <div className="bg-white border border-[#14402A]/15 rounded-2xl p-6 text-sm text-[#14402A]/80">
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 text-sm text-[#5C4028]">
             No audit log entries recorded yet.
           </div>
         ) : (
-          <div className="bg-white border border-[#14402A]/15 rounded-2xl overflow-x-auto shadow-sm">
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl overflow-x-auto shadow-sm">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#14402A]/15 bg-[#F4F9F5]">
+                <tr className="border-b border-[#5C4028]/18 bg-[#EFE6D8]">
                   <th className="py-3 px-4 font-semibold">Time</th>
                   <th className="py-3 px-4 font-semibold">Action</th>
                   <th className="py-3 px-4 font-semibold">Target ID</th>
@@ -469,7 +469,7 @@ export const ModerationPage: React.FC = () => {
               </thead>
               <tbody>
                 {auditLogs.map((entry) => (
-                  <tr key={entry.id} className="border-b border-[#14402A]/10 last:border-b-0">
+                  <tr key={entry.id} className="border-b border-[#5C4028]/10 last:border-b-0">
                     <td className="py-3 px-4 tabular-nums whitespace-nowrap">
                       {entry.createdAt?.toDate
                         ? entry.createdAt.toDate().toLocaleString()
@@ -486,7 +486,7 @@ export const ModerationPage: React.FC = () => {
           </div>
         )
       ) : items.length === 0 ? (
-        <div className="bg-white border border-[#14402A]/15 rounded-2xl p-8 text-center text-sm text-[#14402A]/80">
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-8 text-center text-sm text-[#5C4028]">
           No listings in this queue right now.
         </div>
       ) : (
@@ -502,7 +502,7 @@ export const ModerationPage: React.FC = () => {
             return (
               <article
                 key={opp.id}
-                className="bg-white border border-[#14402A]/15 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4"
+                className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4"
               >
                 {feeHits.length > 0 && (
                   <div
@@ -517,7 +517,7 @@ export const ModerationPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#14402A]/75">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4028]">
                   <div>
                     <span className="font-semibold text-[#2E7D4F]">
                       {formatOpportunityType(opp.type)}
@@ -529,14 +529,14 @@ export const ModerationPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <h2 className="text-xl font-bold mb-1">{opp.title}</h2>
+                  <h2 className="text-xl font-bold mb-1 text-[#3B2818]">{opp.title}</h2>
                   {opp.organizationName && (
-                    <p className="text-sm font-medium text-[#14402A]/80 mb-2">
+                    <p className="text-sm font-medium text-[#5C4028] mb-2">
                       Organization: {opp.organizationName}
                     </p>
                   )}
-                  <p className="text-sm text-[#14402A]/90 mb-2">{opp.summary}</p>
-                  <p className="text-sm text-[#14402A]/80 m-0">
+                  <p className="text-sm text-[#3B2818]/90 mb-2">{opp.summary}</p>
+                  <p className="text-sm text-[#5C4028] m-0">
                     <strong>Eligibility:</strong> {opp.eligibility}
                   </p>
                 </div>
@@ -556,7 +556,7 @@ export const ModerationPage: React.FC = () => {
                       href={opp.videoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold text-[#14402A] hover:underline"
+                      className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold text-[#5C4028] hover:underline"
                     >
                       <span>Check video URL</span>
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -565,7 +565,7 @@ export const ModerationPage: React.FC = () => {
                 </div>
 
                 {/* Reason input & Actions */}
-                <div className="pt-3 border-t border-[#14402A]/10 space-y-3">
+                <div className="pt-3 border-t border-[#5C4028]/12 space-y-3">
                   <div>
                     <label htmlFor={`reason-${opp.id}`} className="block text-sm font-semibold mb-1">
                       Reason (required for Request changes or Reject)
@@ -579,7 +579,7 @@ export const ModerationPage: React.FC = () => {
                         setReasons((prev) => ({ ...prev, [opp.id]: e.target.value }))
                       }
                       placeholder="Explain what needs fixing or why the listing is rejected..."
-                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25"
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white"
                     />
                   </div>
 
@@ -600,7 +600,7 @@ export const ModerationPage: React.FC = () => {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleDecision(opp, 'needs_changes')}
-                        className="min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/30 text-[#14402A] text-sm font-semibold hover:bg-[#F4F9F5] disabled:opacity-60"
+                        className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/30 text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] disabled:opacity-60"
                       >
                         Request changes
                       </button>
@@ -621,7 +621,7 @@ export const ModerationPage: React.FC = () => {
                       type="button"
                       disabled={isBusy}
                       onClick={() => startEdit(opp)}
-                      className="min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/25 text-sm font-semibold hover:bg-[#F4F9F5] inline-flex items-center gap-1.5"
+                      className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] inline-flex items-center gap-1.5"
                     >
                       <Edit3 className="w-4 h-4" aria-hidden="true" />
                       <span>Edit</span>

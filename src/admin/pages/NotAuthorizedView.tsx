@@ -11,15 +11,15 @@ export const NotAuthorizedView: React.FC = () => {
     profile?.displayName || firebaseUser?.displayName || firebaseUser?.email || 'User';
 
   return (
-    <div className="min-h-screen bg-[#F4F9F5] text-[#14402A] flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+    <div className="min-h-screen bg-[#F5EFE6] text-[#3B2818] flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F4F9F5] border border-[#14402A]/15 flex items-center justify-center shrink-0">
-            <SeedlingLogo className="w-6 h-6 text-[#14402A]" />
+          <div className="w-10 h-10 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/18 flex items-center justify-center shrink-0">
+            <SeedlingLogo className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-sm font-bold m-0">Opportunity Hub Admin</p>
-            <p className="text-xs text-[#14402A]/70 m-0">Access restricted</p>
+            <p className="text-sm font-bold m-0 text-[#3B2818]">Opportunity Hub Admin</p>
+            <p className="text-xs text-[#5C4028] m-0">Access restricted</p>
           </div>
         </div>
 
@@ -36,14 +36,14 @@ export const NotAuthorizedView: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/12 flex items-center gap-3">
+        <div className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/15 flex items-center gap-3">
           <UserAvatar name={displayName} photoUrl={firebaseUser?.photoURL} size="md" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate m-0">{displayName}</p>
+            <p className="text-sm font-semibold truncate m-0 text-[#3B2818]">{displayName}</p>
             {firebaseUser?.email && (
-              <p className="text-xs text-[#14402A]/75 truncate m-0">{firebaseUser.email}</p>
+              <p className="text-xs text-[#5C4028] truncate m-0">{firebaseUser.email}</p>
             )}
-            <p className="text-xs text-[#14402A]/70 m-0 mt-0.5">
+            <p className="text-xs text-[#5C4028] m-0 mt-0.5">
               Current role: <span className="font-semibold capitalize">{role}</span>
             </p>
           </div>
@@ -52,7 +52,7 @@ export const NotAuthorizedView: React.FC = () => {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[#14402A] text-white text-sm font-semibold hover:bg-[#2E7D4F] transition-colors inline-flex items-center justify-center gap-2"
+          className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[#3B2818] text-[#FAF5EE] text-sm font-semibold hover:bg-[#5C4028] transition-colors inline-flex items-center justify-center gap-2"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
           <span>Sign out</span>

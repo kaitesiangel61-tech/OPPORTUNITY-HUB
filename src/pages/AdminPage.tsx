@@ -149,15 +149,15 @@ export const AdminPage: React.FC = () => {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold mb-1">Admin management</h1>
-          <p className="text-sm text-[#14402A]/80 m-0">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-1 text-[#3B2818]">Admin management</h1>
+          <p className="text-sm text-[#5C4028] m-0">
             Assign user roles and verify official organizations. Every change writes to the audit log.
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/moderation')}
-          className="min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/25 text-sm font-semibold hover:bg-white self-start sm:self-auto"
+          className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] self-start sm:self-auto"
         >
           Open Moderation Queue
         </button>
@@ -166,7 +166,7 @@ export const AdminPage: React.FC = () => {
       {statusMessage && (
         <div
           role="status"
-          className="p-3.5 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+          className="p-3.5 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2"
         >
           <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -184,7 +184,7 @@ export const AdminPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="py-10 text-center text-sm text-[#14402A]/75" role="status">
+        <div className="py-10 text-center text-sm text-[#5C4028]" role="status">
           Loading users and organizations...
         </div>
       ) : (
@@ -192,10 +192,10 @@ export const AdminPage: React.FC = () => {
           {/* Section 1: User Role Management */}
           <section
             aria-labelledby="users-heading"
-            className="bg-white border border-[#14402A]/15 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4"
+            className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <h2 id="users-heading" className="text-xl font-bold">
+              <h2 id="users-heading" className="text-xl font-bold text-[#3B2818]">
                 User roles ({users.length})
               </h2>
               <div className="w-full sm:w-72">
@@ -208,18 +208,18 @@ export const AdminPage: React.FC = () => {
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Filter by name, email, or UID..."
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 text-sm"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
                 />
               </div>
             </div>
 
             {filteredUsers.length === 0 ? (
-              <p className="text-sm text-[#14402A]/75 m-0">No matching users found.</p>
+              <p className="text-sm text-[#5C4028] m-0">No matching users found.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#14402A]/15 bg-[#F4F9F5]">
+                    <tr className="border-b border-[#5C4028]/18 bg-[#EFE6D8]">
                       <th className="py-3 px-3 font-semibold">User</th>
                       <th className="py-3 px-3 font-semibold">UID</th>
                       <th className="py-3 px-3 font-semibold">Role</th>
@@ -233,11 +233,11 @@ export const AdminPage: React.FC = () => {
                       const isBusy = busyKey === `role-${u.uid}`;
 
                       return (
-                        <tr key={u.uid} className="border-b border-[#14402A]/10 last:border-b-0">
+                        <tr key={u.uid} className="border-b border-[#5C4028]/10 last:border-b-0">
                           <td className="py-3 px-3">
-                            <div className="font-semibold">{u.displayName}</div>
+                            <div className="font-semibold text-[#3B2818]">{u.displayName}</div>
                             {u.email && (
-                              <div className="text-xs text-[#14402A]/70">{u.email}</div>
+                              <div className="text-xs text-[#5C4028]">{u.email}</div>
                             )}
                           </td>
                           <td className="py-3 px-3 font-mono text-xs">{u.uid}</td>
@@ -254,7 +254,7 @@ export const AdminPage: React.FC = () => {
                                   [u.uid]: e.target.value as UserRole,
                                 }))
                               }
-                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
                             >
                               {ALL_ROLES.map((r) => (
                                 <option key={r} value={r}>
@@ -285,20 +285,20 @@ export const AdminPage: React.FC = () => {
           {/* Section 2: Organizations Verification */}
           <section
             aria-labelledby="orgs-heading"
-            className="bg-white border border-[#14402A]/15 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6"
+            className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6"
           >
             <div>
-              <h2 id="orgs-heading" className="text-xl font-bold mb-1">
+              <h2 id="orgs-heading" className="text-xl font-bold mb-1 text-[#3B2818]">
                 Organizations ({orgs.length})
               </h2>
-              <p className="text-sm text-[#14402A]/80 m-0">
+              <p className="text-sm text-[#5C4028] m-0">
                 Add organizations and mark official sources as verified.
               </p>
             </div>
 
             <form
               onSubmit={handleCreateOrg}
-              className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/10"
+              className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end p-4 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/15"
             >
               <div className="sm:col-span-1">
                 <label htmlFor="new-org-name" className="block text-sm font-semibold mb-1">
@@ -312,7 +312,7 @@ export const AdminPage: React.FC = () => {
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
                   placeholder="e.g., Makerere University"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export const AdminPage: React.FC = () => {
                   value={orgWebsite}
                   onChange={(e) => setOrgWebsite(e.target.value)}
                   placeholder="https://www.mak.ac.ug"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
                 />
               </div>
 
@@ -353,9 +353,9 @@ export const AdminPage: React.FC = () => {
             </form>
 
             {orgs.length === 0 ? (
-              <p className="text-sm text-[#14402A]/75 m-0">No organizations recorded yet.</p>
+              <p className="text-sm text-[#5C4028] m-0">No organizations recorded yet.</p>
             ) : (
-              <div className="divide-y divide-[#14402A]/10">
+              <div className="divide-y divide-[#5C4028]/12">
                 {orgs.map((org) => {
                   const isBusy = busyKey === `org-${org.id}`;
                   return (
@@ -364,7 +364,7 @@ export const AdminPage: React.FC = () => {
                       className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div>
-                        <div className="font-semibold flex items-center gap-2">
+                        <div className="font-semibold flex items-center gap-2 text-[#3B2818]">
                           <span>{org.name}</span>
                           {org.verified && (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2E7D4F]">
@@ -390,7 +390,7 @@ export const AdminPage: React.FC = () => {
                         onClick={() => handleToggleOrgVerified(org)}
                         className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold border transition-colors ${
                           org.verified
-                            ? 'border-[#14402A]/25 text-[#14402A] hover:bg-[#F4F9F5]'
+                            ? 'border-[#5C4028]/25 text-[#3B2818] hover:bg-[#EFE6D8]'
                             : 'bg-[#2E7D4F] text-white border-[#2E7D4F] hover:bg-[#14402A]'
                         }`}
                       >

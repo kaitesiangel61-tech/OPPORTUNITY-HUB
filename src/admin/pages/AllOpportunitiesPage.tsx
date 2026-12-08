@@ -299,8 +299,8 @@ export const AllOpportunitiesPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">All opportunities</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">All opportunities</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Search, filter, edit listings, mark deadlines as expired, or remove published listings for the record.
           </p>
         </div>
@@ -308,7 +308,7 @@ export const AllOpportunitiesPage: React.FC = () => {
           type="button"
           disabled={loading}
           onClick={() => void loadData()}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] self-start sm:self-auto whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] self-start sm:self-auto whitespace-nowrap"
         >
           Refresh
         </button>
@@ -317,7 +317,7 @@ export const AllOpportunitiesPage: React.FC = () => {
       {/* Filters Toolbar */}
       <section
         aria-label="Search and filter all opportunities"
-        className="bg-white border border-[#14402A]/15 rounded-xl p-4 space-y-3"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-4 space-y-3"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="relative lg:col-span-2">
@@ -325,7 +325,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               Search opportunities
             </label>
             <Search
-              className="w-4 h-4 text-[#14402A]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#6E5038] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -334,7 +334,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search title, org, location, or ID..."
-              className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+              className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             />
           </div>
 
@@ -346,7 +346,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               id="filter-status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | OpportunityStatus)}
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             >
               <option value="all">All statuses</option>
               <option value="pending">Pending</option>
@@ -366,7 +366,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               id="filter-type"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'all' | OpportunityType)}
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             >
               <option value="all">All types</option>
               <option value="education">Education</option>
@@ -383,7 +383,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               id="filter-country"
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             >
               <option value="all">All countries</option>
               {countryOptions.map((c) => (
@@ -404,7 +404,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               id="filter-org"
               value={orgFilter}
               onChange={(e) => setOrgFilter(e.target.value)}
-              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             >
               <option value="all">All organizations</option>
               {orgNameOptions.map((orgName) => (
@@ -415,7 +415,7 @@ export const AllOpportunitiesPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#14402A]/75 tabular-nums">
+          <div className="flex items-center gap-3 text-xs text-[#5C4028] tabular-nums">
             <span>
               Showing {filteredItems.length} of {items.length} opportunities
             </span>
@@ -451,7 +451,7 @@ export const AllOpportunitiesPage: React.FC = () => {
       {statusMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-[#F4F9F5] border border-[#5FAE6E]/60 text-sm text-[#14402A] flex items-start gap-2.5"
+          className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5FAE6E]/60 text-sm text-[#3B2818] flex items-start gap-2.5"
         >
           <CheckCircle2 className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -498,7 +498,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               value={removeReason}
               onChange={(e) => setRemoveReason(e.target.value)}
               placeholder="Explain why this published listing is being removed..."
-              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-red-300 bg-white text-sm text-[#14402A]"
+              className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-red-300 bg-white text-sm text-[#3B2818]"
             />
           </div>
 
@@ -528,17 +528,17 @@ export const AllOpportunitiesPage: React.FC = () => {
       {editingOpp && editForm && (
         <form
           onSubmit={handleSaveEdit}
-          className="bg-white border border-[#14402A]/25 rounded-xl p-5 sm:p-6 space-y-4 shadow-sm"
+          className="bg-[#FFFDF9] border border-[#5C4028]/25 rounded-xl p-5 sm:p-6 space-y-4 shadow-sm"
           noValidate
         >
-          <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#14402A]/12">
+          <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#5C4028]/14">
             <div>
               <p className="text-xs font-semibold text-[#2E7D4F] m-0">
                 Editing listing ({editingOpp.status.replace('_', ' ')})
               </p>
-              <h2 className="text-lg font-bold m-0">{editingOpp.title}</h2>
+              <h2 className="text-lg font-bold m-0 text-[#3B2818]">{editingOpp.title}</h2>
               {editingOpp.status === 'published' && (
-                <p className="text-xs text-[#14402A]/75 m-0 mt-0.5">
+                <p className="text-xs text-[#5C4028] m-0 mt-0.5">
                   Changes to a published listing are recorded in the audit log.
                 </p>
               )}
@@ -550,7 +550,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                 setEditingOpp(null);
                 setEditForm(null);
               }}
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#14402A]/15 text-[#14402A] hover:bg-[#F4F9F5]"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#5C4028]/20 text-[#3B2818] hover:bg-[#EFE6D8]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -567,7 +567,7 @@ export const AllOpportunitiesPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="edit-title" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-title" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Title *
               </label>
               <input
@@ -576,12 +576,12 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_TITLE_MAX}
                 value={editForm.title}
                 onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
 
             <div>
-              <label htmlFor="edit-type" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-type" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Type *
               </label>
               <select
@@ -590,7 +590,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                 onChange={(e) =>
                   setEditForm({ ...editForm, type: e.target.value as OpportunityType })
                 }
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm bg-white"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 text-sm bg-white text-[#3B2818]"
               >
                 <option value="education">Education</option>
                 <option value="work">Work</option>
@@ -601,7 +601,7 @@ export const AllOpportunitiesPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label htmlFor="edit-org" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-org" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Organization directory link
               </label>
               <select
@@ -616,7 +616,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                     organizationName: found ? found.name : editForm.organizationName,
                   });
                 }}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm bg-white"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 text-sm bg-white text-[#3B2818]"
               >
                 <option value="">— Custom / None —</option>
                 {organizations.map((org) => (
@@ -628,7 +628,7 @@ export const AllOpportunitiesPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="edit-org-name" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-org-name" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Organization name
               </label>
               <input
@@ -639,12 +639,12 @@ export const AllOpportunitiesPage: React.FC = () => {
                 onChange={(e) =>
                   setEditForm({ ...editForm, organizationName: e.target.value })
                 }
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
 
             <div>
-              <label htmlFor="edit-location" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-location" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Location *
               </label>
               <input
@@ -653,12 +653,12 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_LOCATION_MAX}
                 value={editForm.location}
                 onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
 
             <div>
-              <label htmlFor="edit-country" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-country" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Country *
               </label>
               <input
@@ -667,14 +667,14 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_COUNTRY_MAX}
                 value={editForm.country}
                 onChange={(e) => setEditForm({ ...editForm, country: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="edit-deadline" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-deadline" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Deadline *
               </label>
               <input
@@ -682,12 +682,12 @@ export const AllOpportunitiesPage: React.FC = () => {
                 type="date"
                 value={editForm.deadlineDate}
                 onChange={(e) => setEditForm({ ...editForm, deadlineDate: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm tabular-nums"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818] tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="edit-link" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-link" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Official link (https://) *
               </label>
               <input
@@ -696,12 +696,12 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_LINK_MAX}
                 value={editForm.officialLink}
                 onChange={(e) => setEditForm({ ...editForm, officialLink: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
 
             <div>
-              <label htmlFor="edit-video" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-video" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Video URL (optional, YouTube)
               </label>
               <input
@@ -710,19 +710,19 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_VIDEO_MAX}
                 value={editForm.videoUrl}
                 onChange={(e) => setEditForm({ ...editForm, videoUrl: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
           </div>
 
           <div>
-            <span className="block text-xs font-semibold mb-1.5">
+            <span className="block text-xs font-semibold text-[#3B2818] mb-1.5">
               Remote participation *
             </span>
             <div
               role="group"
               aria-label="Remote participation"
-              className="grid grid-cols-3 gap-1.5 max-w-md p-1 rounded-lg border border-[#14402A]/20 bg-[#F4F9F5]"
+              className="grid grid-cols-3 gap-1.5 max-w-md p-1 rounded-lg border border-[#5C4028]/20 bg-[#EFE6D8]"
             >
               {(
                 [
@@ -747,7 +747,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                     className={`min-h-[38px] px-3 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-[#2E7D4F] text-white'
-                        : 'text-[#14402A]/85 hover:bg-white/70'
+                        : 'text-[#3B2818] hover:bg-[#FFFDF9]/80'
                     }`}
                   >
                     {opt.label}
@@ -760,10 +760,10 @@ export const AllOpportunitiesPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label htmlFor="edit-summary" className="block text-xs font-semibold">
+                <label htmlFor="edit-summary" className="block text-xs font-semibold text-[#3B2818]">
                   Summary (max 400 chars) *
                 </label>
-                <span className="text-xs text-[#14402A]/70 tabular-nums">
+                <span className="text-xs text-[#6E5038] tabular-nums">
                   {editForm.summary.length} / {FIELD_LIMITS.OPP_SUMMARY_MAX}
                 </span>
               </div>
@@ -773,12 +773,12 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_SUMMARY_MAX}
                 value={editForm.summary}
                 onChange={(e) => setEditForm({ ...editForm, summary: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
 
             <div>
-              <label htmlFor="edit-eligibility" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-eligibility" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Eligibility *
               </label>
               <textarea
@@ -787,14 +787,14 @@ export const AllOpportunitiesPage: React.FC = () => {
                 maxLength={FIELD_LIMITS.OPP_ELIGIBILITY_MAX}
                 value={editForm.eligibility}
                 onChange={(e) => setEditForm({ ...editForm, eligibility: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-[#14402A]/25 text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3.5 rounded-lg bg-[#F4F9F5] border border-[#14402A]/12">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3.5 rounded-lg bg-[#EFE6D8] border border-[#5C4028]/15">
             <div>
-              <label htmlFor="edit-src-name" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-src-name" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Source name {editingOpp.status === 'published' ? '*' : ''}
               </label>
               <input
@@ -808,11 +808,11 @@ export const AllOpportunitiesPage: React.FC = () => {
                     source: { ...editForm.source, name: e.target.value },
                   })
                 }
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
             <div>
-              <label htmlFor="edit-src-url" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-src-url" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Source URL
               </label>
               <input
@@ -826,11 +826,11 @@ export const AllOpportunitiesPage: React.FC = () => {
                     source: { ...editForm.source, url: e.target.value },
                   })
                 }
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
             <div>
-              <label htmlFor="edit-src-date" className="block text-xs font-semibold mb-1">
+              <label htmlFor="edit-src-date" className="block text-xs font-semibold text-[#3B2818] mb-1">
                 Date checked {editingOpp.status === 'published' ? '*' : ''}
               </label>
               <input
@@ -843,13 +843,13 @@ export const AllOpportunitiesPage: React.FC = () => {
                     source: { ...editForm.source, dateChecked: e.target.value },
                   })
                 }
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm tabular-nums"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818] tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="edit-note" className="block text-xs font-semibold mb-1">
+            <label htmlFor="edit-note" className="block text-xs font-semibold text-[#3B2818] mb-1">
               Audit note (recorded in audit log for published edits)
             </label>
             <input
@@ -859,7 +859,7 @@ export const AllOpportunitiesPage: React.FC = () => {
               value={editNote}
               onChange={(e) => setEditNote(e.target.value)}
               placeholder="Summary of changes made..."
-              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 text-sm"
+              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             />
           </div>
 
@@ -877,7 +877,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                 setEditingOpp(null);
                 setEditForm(null);
               }}
-              className="min-h-[42px] px-4 py-2 rounded-lg border border-[#14402A]/20 text-sm font-semibold hover:bg-[#F4F9F5]"
+              className="min-h-[42px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8]"
             >
               Cancel
             </button>
@@ -886,20 +886,20 @@ export const AllOpportunitiesPage: React.FC = () => {
       )}
 
       {/* Table of Opportunities */}
-      <section className="bg-white border border-[#14402A]/15 rounded-xl overflow-hidden">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-[#14402A]/75" role="status">
+          <div className="p-8 text-center text-sm text-[#5C4028]" role="status">
             Loading opportunities...
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#14402A]/75">
+          <div className="p-8 text-center text-sm text-[#5C4028]">
             No opportunities match your search and filter criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#14402A]/12 bg-[#F4F9F5]/80 text-xs font-semibold text-[#14402A]/75">
+                <tr className="border-b border-[#5C4028]/14 bg-[#EFE6D8]/90 text-xs font-semibold text-[#5C4028]">
                   <th className="py-2.5 px-4">Title &amp; Organization</th>
                   <th className="py-2.5 px-3">Type</th>
                   <th className="py-2.5 px-3">Country</th>
@@ -928,23 +928,23 @@ export const AllOpportunitiesPage: React.FC = () => {
                   return (
                     <tr
                       key={opp.id}
-                      className="border-b border-[#14402A]/10 last:border-0 hover:bg-[#F4F9F5]/50 align-top"
+                      className="border-b border-[#5C4028]/12 last:border-0 hover:bg-[#EFE6D8]/50 align-top"
                     >
                       <td className="py-3 px-4">
-                        <p className="font-semibold m-0">{opp.title}</p>
-                        <p className="text-xs text-[#14402A]/75 m-0 mt-0.5">
+                        <p className="font-semibold m-0 text-[#3B2818]">{opp.title}</p>
+                        <p className="text-xs text-[#5C4028] m-0 mt-0.5">
                           {opp.organizationName || 'No organization'} · {opp.location}
                         </p>
                         {opp.rejectionReason && (
-                          <p className="text-xs text-[#14402A]/70 m-0 mt-1 italic">
+                          <p className="text-xs text-[#6E5038] m-0 mt-1 italic">
                             Note: {opp.rejectionReason}
                           </p>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-xs whitespace-nowrap">
+                      <td className="py-3 px-3 text-xs whitespace-nowrap text-[#3B2818]">
                         {formatOpportunityType(opp.type)}
                       </td>
-                      <td className="py-3 px-3 text-xs">{opp.country}</td>
+                      <td className="py-3 px-3 text-xs text-[#3B2818]">{opp.country}</td>
                       <td className="py-3 px-3 text-xs font-semibold capitalize whitespace-nowrap">
                         <span
                           className={
@@ -954,7 +954,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                               ? 'text-red-800'
                               : opp.status === 'needs_changes'
                               ? 'text-amber-800'
-                              : 'text-[#14402A]/80'
+                              : 'text-[#5C4028]'
                           }
                         >
                           {opp.status.replace('_', ' ')}
@@ -962,7 +962,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                       </td>
                       <td
                         className={`py-3 px-3 text-xs text-right tabular-nums whitespace-nowrap ${
-                          expiredDate ? 'text-red-800 font-semibold' : 'text-[#14402A]'
+                          expiredDate ? 'text-red-800 font-semibold' : 'text-[#3B2818]'
                         }`}
                       >
                         {formatDeadline(opp.deadline)}
@@ -975,7 +975,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Open official link"
-                              className="min-h-[36px] px-2.5 py-1 rounded-md border border-[#14402A]/20 text-xs font-semibold text-[#14402A] hover:bg-[#F4F9F5] inline-flex items-center gap-1 whitespace-nowrap"
+                              className="min-h-[36px] px-2.5 py-1 rounded-md border border-[#5C4028]/25 bg-[#FFFDF9] text-xs font-semibold text-[#3B2818] hover:bg-[#EFE6D8] inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Link</span>
@@ -986,7 +986,7 @@ export const AllOpportunitiesPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openEditModal(opp)}
-                              className="min-h-[36px] px-2.5 py-1 rounded-md border border-[#14402A]/20 text-xs font-semibold text-[#14402A] hover:bg-[#F4F9F5] inline-flex items-center gap-1 whitespace-nowrap"
+                              className="min-h-[36px] px-2.5 py-1 rounded-md border border-[#5C4028]/25 bg-[#FFFDF9] text-xs font-semibold text-[#3B2818] hover:bg-[#EFE6D8] inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Edit</span>

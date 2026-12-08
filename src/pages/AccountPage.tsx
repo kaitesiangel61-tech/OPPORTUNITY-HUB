@@ -259,7 +259,7 @@ export const AccountPage: React.FC = () => {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-[#14402A]/15 rounded-2xl p-6 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 shadow-sm">
         <div className="flex items-center gap-4">
           <UserAvatar
             name={profile?.displayName || firebaseUser.displayName || 'Member'}
@@ -267,10 +267,10 @@ export const AccountPage: React.FC = () => {
             size="lg"
           />
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1">
+            <h1 className="text-2xl sm:text-3xl font-bold mb-1 text-[#3B2818]">
               {profile?.displayName || firebaseUser.displayName || 'My account'}
             </h1>
-            <p className="text-sm text-[#14402A]/80 m-0">
+            <p className="text-sm text-[#5C4028] m-0">
               {firebaseUser.email} · Role: <strong className="capitalize">{role}</strong>
             </p>
           </div>
@@ -278,7 +278,7 @@ export const AccountPage: React.FC = () => {
         <button
           type="button"
           onClick={handleSignOut}
-          className="min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm font-semibold hover:bg-[#F4F9F5] inline-flex items-center gap-2 self-start sm:self-auto"
+          className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] inline-flex items-center gap-2 self-start sm:self-auto"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
           <span>Sign out</span>
@@ -288,7 +288,7 @@ export const AccountPage: React.FC = () => {
       {statusMessage && (
         <div
           role="status"
-          className="p-3.5 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+          className="p-3.5 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2"
         >
           <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -308,9 +308,9 @@ export const AccountPage: React.FC = () => {
       {/* Display Name */}
       <section
         aria-labelledby="profile-heading"
-        className="bg-white border border-[#14402A]/15 rounded-2xl p-6 shadow-sm space-y-4"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 shadow-sm space-y-4"
       >
-        <h2 id="profile-heading" className="text-xl font-bold">
+        <h2 id="profile-heading" className="text-xl font-bold text-[#3B2818]">
           Profile details
         </h2>
         <form onSubmit={handleUpdateDisplayName} className="space-y-4">
@@ -325,7 +325,7 @@ export const AccountPage: React.FC = () => {
               maxLength={FIELD_LIMITS.USER_DISPLAY_NAME_MAX}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
           <div>
@@ -338,9 +338,9 @@ export const AccountPage: React.FC = () => {
               value={photoUrl}
               onChange={(e) => setPhotoUrl(e.target.value)}
               placeholder="https://example.com/avatar.jpg"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
-            <p className="text-xs text-[#14402A]/70 mt-1 mb-0">
+            <p className="text-xs text-[#5C4028] mt-1 mb-0">
               Leave blank to display your initials avatar automatically.
             </p>
           </div>
@@ -357,9 +357,9 @@ export const AccountPage: React.FC = () => {
       {/* Change Password */}
       <section
         aria-labelledby="password-heading"
-        className="bg-white border border-[#14402A]/15 rounded-2xl p-6 shadow-sm space-y-4"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 shadow-sm space-y-4"
       >
-        <h2 id="password-heading" className="text-xl font-bold">
+        <h2 id="password-heading" className="text-xl font-bold text-[#3B2818]">
           Change password
         </h2>
         <form onSubmit={handleChangePassword} className="space-y-4" noValidate>
@@ -409,19 +409,19 @@ export const AccountPage: React.FC = () => {
       {/* Export My Data */}
       <section
         aria-labelledby="export-heading"
-        className="bg-white border border-[#14402A]/15 rounded-2xl p-6 shadow-sm space-y-3"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 shadow-sm space-y-3"
       >
-        <h2 id="export-heading" className="text-xl font-bold">
+        <h2 id="export-heading" className="text-xl font-bold text-[#3B2818]">
           Export my data
         </h2>
-        <p className="text-sm text-[#14402A]/85 m-0">
+        <p className="text-sm text-[#5C4028] m-0">
           Download a JSON file containing your profile, submitted opportunities, and saved bookmarks.
         </p>
         <button
           type="button"
           disabled={exportBusy}
           onClick={handleExportData}
-          className="min-h-[44px] px-5 py-2 rounded-lg border border-[#14402A]/25 text-sm font-semibold hover:bg-[#F4F9F5] inline-flex items-center gap-2 disabled:opacity-60"
+          className="min-h-[44px] px-5 py-2 rounded-lg border border-[#5C4028]/25 text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] inline-flex items-center gap-2 disabled:opacity-60"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           <span>{exportBusy ? 'Preparing export...' : 'Export data as JSON'}</span>
@@ -431,12 +431,12 @@ export const AccountPage: React.FC = () => {
       {/* Delete Account */}
       <section
         aria-labelledby="delete-heading"
-        className="bg-white border border-red-300 rounded-2xl p-6 shadow-sm space-y-4"
+        className="bg-[#FFFDF9] border border-red-300 rounded-2xl p-6 shadow-sm space-y-4"
       >
         <h2 id="delete-heading" className="text-xl font-bold text-red-900">
           Delete account
         </h2>
-        <p className="text-sm text-[#14402A]/85 m-0">
+        <p className="text-sm text-[#5C4028] m-0">
           Deleting your account permanently removes your profile, saved opportunities, and pending submissions. This action cannot be undone.
         </p>
 
@@ -460,7 +460,7 @@ export const AccountPage: React.FC = () => {
                 type="text"
                 value={deletePhrase}
                 onChange={(e) => setDeletePhrase(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-red-300"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-red-300 bg-white"
               />
             </div>
 
@@ -492,7 +492,7 @@ export const AccountPage: React.FC = () => {
                   setDeletePassword('');
                   setDeletePhrase('');
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[#14402A]/25 text-sm font-semibold hover:bg-[#F4F9F5]"
+                className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8]"
               >
                 Cancel
               </button>

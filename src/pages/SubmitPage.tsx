@@ -332,15 +332,15 @@ export const SubmitPage: React.FC = () => {
     return (
       <section
         aria-labelledby="submitted-heading"
-        className="max-w-2xl mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4"
+        className="max-w-2xl mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4"
       >
         <div className="flex items-center gap-3">
           <CheckCircle2 className="w-6 h-6 text-[#2E7D4F] shrink-0" aria-hidden="true" />
-          <h1 id="submitted-heading" className="text-2xl font-bold">
+          <h1 id="submitted-heading" className="text-2xl font-bold text-[#3B2818]">
             Submission received
           </h1>
         </div>
-        <p className="text-sm text-[#14402A]/85 m-0">
+        <p className="text-sm text-[#5C4028] m-0">
           Your opportunity has been saved with status <strong>pending</strong>. A moderator will review it before it appears publicly.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
@@ -373,7 +373,7 @@ export const SubmitPage: React.FC = () => {
               setMissingAfterExtract([]);
               setPreviousSnapshot(null);
             }}
-            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#14402A]/25 text-[#14402A] font-semibold hover:bg-[#F4F9F5]"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#5C4028]/25 text-[#3B2818] font-semibold hover:bg-[#EFE6D8]"
           >
             Submit another
           </button>
@@ -385,27 +385,27 @@ export const SubmitPage: React.FC = () => {
   return (
     <section
       aria-labelledby="submit-heading"
-      className="max-w-2xl mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+      className="max-w-2xl mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm"
     >
-      <h1 id="submit-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+      <h1 id="submit-heading" className="text-2xl sm:text-3xl font-bold mb-2 text-[#3B2818]">
         Submit an opportunity
       </h1>
-      <p className="text-sm text-[#14402A]/80 mb-5">
+      <p className="text-sm text-[#5C4028] mb-5">
         Share an existing scholarship, admission, job, or internship from an official source. If an opportunity includes any fee, state it clearly for moderator verification.
       </p>
 
       {/* Single-Search AI Autofill */}
       <section
         aria-labelledby="ai-extract-heading"
-        className="mb-6 p-4 sm:p-5 rounded-xl bg-[#F4F9F5] border border-[#2E7D4F]/25 space-y-3"
+        className="mb-6 p-4 sm:p-5 rounded-xl bg-[#EFE6D8] border border-[#2E7D4F]/30 space-y-3"
       >
         <div className="flex items-start gap-2.5">
           <Sparkles className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 id="ai-extract-heading" className="text-sm font-bold text-[#14402A] m-0">
+            <h2 id="ai-extract-heading" className="text-sm font-bold text-[#3B2818] m-0">
               Auto-fill with a single search
             </h2>
-            <p className="text-xs text-[#14402A]/80 m-0 mt-0.5">
+            <p className="text-xs text-[#5C4028] m-0 mt-0.5">
               Enter an opportunity name or paste an official link to search and extract fields automatically. Always verify extracted details before submitting.
             </p>
           </div>
@@ -429,7 +429,7 @@ export const SubmitPage: React.FC = () => {
                 }
               }}
               placeholder="e.g., Chevening Scholarships or https://www.chevening.org/..."
-              className="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm text-[#14402A]"
+              className="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             />
             {aiQuery && (
               <button
@@ -439,7 +439,7 @@ export const SubmitPage: React.FC = () => {
                   setAiQuery('');
                   setExtractError(null);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#14402A]/60 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#5C4028]/70 hover:text-[#3B2818] hover:bg-[#EFE6D8]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -478,7 +478,7 @@ export const SubmitPage: React.FC = () => {
         {extractStatus && (
           <div
             role="status"
-            className="p-3 rounded-lg bg-white border border-[#2E7D4F]/30 text-xs text-[#14402A] space-y-2"
+            className="p-3 rounded-lg bg-[#FFFDF9] border border-[#2E7D4F]/35 text-xs text-[#3B2818] space-y-2"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-2">
@@ -489,7 +489,7 @@ export const SubmitPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleUndoExtract}
-                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#14402A]/20 text-[#14402A] font-semibold hover:bg-[#F4F9F5] whitespace-nowrap"
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#5C4028]/25 text-[#3B2818] font-semibold hover:bg-[#EFE6D8] whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Undo</span>
@@ -505,8 +505,8 @@ export const SubmitPage: React.FC = () => {
               </div>
             )}
             {extractedSources.length > 0 && (
-              <div className="pt-1.5 border-t border-[#14402A]/10">
-                <p className="font-semibold text-[#14402A]/80 m-0 mb-1">
+              <div className="pt-1.5 border-t border-[#5C4028]/12">
+                <p className="font-semibold text-[#5C4028] m-0 mb-1">
                   Search sources to verify:
                 </p>
                 <ul className="m-0 pl-4 space-y-1">
@@ -516,7 +516,7 @@ export const SubmitPage: React.FC = () => {
                         href={src.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#2E7D4F] hover:underline break-all"
+                        className="inline-flex items-center gap-1 text-[#2E7D4F] hover:text-[#14402A] hover:underline break-all"
                       >
                         <span>{src.title}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -566,7 +566,7 @@ export const SubmitPage: React.FC = () => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Chevening Scholarships for Master's Study"
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -579,7 +579,7 @@ export const SubmitPage: React.FC = () => {
               id="opp-type"
               value={type}
               onChange={(e) => setType(e.target.value as OpportunityType)}
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             >
               <option value="education">Education</option>
               <option value="work">Work</option>
@@ -597,7 +597,7 @@ export const SubmitPage: React.FC = () => {
               required
               value={deadlineDate}
               onChange={(e) => setDeadlineDate(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
         </div>
@@ -615,7 +615,7 @@ export const SubmitPage: React.FC = () => {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g., Kampala or Global"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
 
@@ -631,7 +631,7 @@ export const SubmitPage: React.FC = () => {
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               placeholder="e.g., Uganda or Global"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
         </div>
@@ -641,7 +641,7 @@ export const SubmitPage: React.FC = () => {
           <div
             role="group"
             aria-label="Remote participation"
-            className="grid grid-cols-3 gap-2 p-1 rounded-xl border border-[#14402A]/20 bg-[#F4F9F5]"
+            className="grid grid-cols-3 gap-2 p-1 rounded-xl border border-[#5C4028]/20 bg-[#EFE6D8]"
           >
             {(
               [
@@ -660,7 +660,7 @@ export const SubmitPage: React.FC = () => {
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     active
                       ? 'bg-[#2E7D4F] text-white shadow-xs'
-                      : 'bg-transparent text-[#14402A]/85 hover:bg-white/70'
+                      : 'bg-transparent text-[#3B2818]/85 hover:bg-[#FFFDF9]/80'
                   }`}
                 >
                   {opt.label}
@@ -679,7 +679,7 @@ export const SubmitPage: React.FC = () => {
               id="opp-org-select"
               value={selectedOrgId}
               onChange={(e) => handleOrgSelect(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             >
               <option value="">-- Select a listed organization or type below --</option>
               {organizations.map((org) => (
@@ -702,7 +702,7 @@ export const SubmitPage: React.FC = () => {
             value={organizationName}
             onChange={(e) => setOrganizationName(e.target.value)}
             placeholder="e.g., Makerere University"
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -711,7 +711,7 @@ export const SubmitPage: React.FC = () => {
             <label htmlFor="opp-summary" className="block text-sm font-semibold">
               Summary *
             </label>
-            <span className="text-xs text-[#14402A]/75 tabular-nums">
+            <span className="text-xs text-[#5C4028] tabular-nums">
               {summary.length} / {FIELD_LIMITS.OPP_SUMMARY_MAX}
             </span>
           </div>
@@ -723,7 +723,7 @@ export const SubmitPage: React.FC = () => {
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="Summarize what the opportunity offers in 400 characters or fewer."
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -739,7 +739,7 @@ export const SubmitPage: React.FC = () => {
             value={eligibility}
             onChange={(e) => setEligibility(e.target.value)}
             placeholder="Who can apply, required background, and key criteria."
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -755,7 +755,7 @@ export const SubmitPage: React.FC = () => {
             value={officialLink}
             onChange={(e) => setOfficialLink(e.target.value)}
             placeholder="https://..."
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -770,7 +770,7 @@ export const SubmitPage: React.FC = () => {
             value={videoUrl}
             onChange={(e) => setVideoUrl(e.target.value)}
             placeholder="https://www.youtube.com/watch?v=..."
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 

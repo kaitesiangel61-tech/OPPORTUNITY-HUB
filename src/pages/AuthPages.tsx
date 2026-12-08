@@ -53,22 +53,22 @@ const VerificationCard: React.FC<{ email?: string | null; onVerified: () => void
   return (
     <section
       aria-labelledby="verify-heading"
-      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+      className="max-w-md mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm"
     >
       <div className="flex items-center gap-3 mb-3">
         <MailCheck className="w-6 h-6 text-[#2E7D4F] shrink-0" aria-hidden="true" />
-        <h1 id="verify-heading" className="text-2xl font-bold">
+        <h1 id="verify-heading" className="text-2xl font-bold text-[#3B2818]">
           Verify your email
         </h1>
       </div>
-      <p className="text-sm text-[#14402A]/85 mb-4">
+      <p className="text-sm text-[#5C4028] mb-4">
         We sent a verification link{email ? ` to ${email}` : ''}. You must verify your email address before signing in or submitting opportunities.
       </p>
 
       {statusMessage && (
         <div
           role="status"
-          className="mb-4 p-3 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+          className="mb-4 p-3 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2"
         >
           <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -99,7 +99,7 @@ const VerificationCard: React.FC<{ email?: string | null; onVerified: () => void
           type="button"
           onClick={handleResend}
           disabled={busy}
-          className="min-h-[44px] w-full px-4 py-2.5 rounded-lg border border-[#14402A]/25 text-[#14402A] font-semibold hover:bg-[#F4F9F5] transition-colors disabled:opacity-60"
+          className="min-h-[44px] w-full px-4 py-2.5 rounded-lg border border-[#5C4028]/25 text-[#3B2818] font-semibold hover:bg-[#EFE6D8] transition-colors disabled:opacity-60"
         >
           Resend verification email
         </button>
@@ -107,7 +107,7 @@ const VerificationCard: React.FC<{ email?: string | null; onVerified: () => void
         <button
           type="button"
           onClick={() => void signOut()}
-          className="min-h-[44px] w-full px-4 py-2 text-sm text-[#14402A]/80 underline underline-offset-4 hover:text-[#14402A]"
+          className="min-h-[44px] w-full px-4 py-2 text-sm text-[#5C4028] underline underline-offset-4 hover:text-[#3B2818]"
         >
           Use a different email
         </button>
@@ -164,12 +164,12 @@ export const LoginPage: React.FC = () => {
   return (
     <section
       aria-labelledby="login-heading"
-      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+      className="max-w-md mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm"
     >
-      <h1 id="login-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+      <h1 id="login-heading" className="text-2xl sm:text-3xl font-bold mb-2 text-[#3B2818]">
         Sign in
       </h1>
-      <p className="text-sm text-[#14402A]/80 mb-6">
+      <p className="text-sm text-[#5C4028] mb-6">
         Sign in with your verified email address to submit opportunities, save listings, or manage your account.
       </p>
 
@@ -195,7 +195,7 @@ export const LoginPage: React.FC = () => {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -233,7 +233,7 @@ export const LoginPage: React.FC = () => {
         </button>
       </form>
 
-      <p className="mt-6 text-sm text-center text-[#14402A]/80">
+      <p className="mt-6 text-sm text-center text-[#5C4028]">
         New to Opportunity Hub?{' '}
         <a
           href="/signup"
@@ -319,12 +319,12 @@ export const SignUpPage: React.FC = () => {
   return (
     <section
       aria-labelledby="signup-heading"
-      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+      className="max-w-md mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm"
     >
-      <h1 id="signup-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+      <h1 id="signup-heading" className="text-2xl sm:text-3xl font-bold mb-2 text-[#3B2818]">
         Create an account
       </h1>
-      <p className="text-sm text-[#14402A]/80 mb-6">
+      <p className="text-sm text-[#5C4028] mb-6">
         Sign up as a contributor. You will need to verify your email address before submitting listings.
       </p>
 
@@ -351,7 +351,7 @@ export const SignUpPage: React.FC = () => {
             maxLength={FIELD_LIMITS.USER_DISPLAY_NAME_MAX}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -367,7 +367,7 @@ export const SignUpPage: React.FC = () => {
             maxLength={FIELD_LIMITS.USER_EMAIL_MAX}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 
@@ -407,7 +407,7 @@ export const SignUpPage: React.FC = () => {
         </button>
       </form>
 
-      <p className="mt-6 text-sm text-center text-[#14402A]/80">
+      <p className="mt-6 text-sm text-center text-[#5C4028]">
         Already have an account?{' '}
         <a
           href="/login"
@@ -461,19 +461,19 @@ export const ForgotPasswordPage: React.FC = () => {
   return (
     <section
       aria-labelledby="forgot-heading"
-      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+      className="max-w-md mx-auto bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-6 sm:p-8 shadow-sm"
     >
-      <h1 id="forgot-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+      <h1 id="forgot-heading" className="text-2xl sm:text-3xl font-bold mb-2 text-[#3B2818]">
         Reset your password
       </h1>
-      <p className="text-sm text-[#14402A]/80 mb-6">
+      <p className="text-sm text-[#5C4028] mb-6">
         Enter the email address linked to your account and we will send password reset instructions.
       </p>
 
       {message && (
         <div
           role="status"
-          className="mb-5 p-3.5 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+          className="mb-5 p-3.5 rounded-lg bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2"
         >
           <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{message}</span>
@@ -502,7 +502,7 @@ export const ForgotPasswordPage: React.FC = () => {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
           />
         </div>
 

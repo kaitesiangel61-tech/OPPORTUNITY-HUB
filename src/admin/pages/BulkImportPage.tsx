@@ -125,8 +125,8 @@ export const BulkImportPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">Bulk import (CSV)</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">Bulk import (CSV)</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Validate every row before saving. Only valid rows are imported, and every imported row enters the review queue as pending.
           </p>
         </div>
@@ -137,7 +137,7 @@ export const BulkImportPage: React.FC = () => {
             onClick={() =>
               triggerCsvDownload('opportunity-hub-import-template.csv', CSV_TEMPLATE_CONTENT)
             }
-            className="min-h-[42px] px-3.5 py-2 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>Download CSV template</span>
@@ -148,7 +148,7 @@ export const BulkImportPage: React.FC = () => {
             onClick={() =>
               triggerCsvDownload('opportunity-hub-sample-import.csv', CSV_SAMPLE_CONTENT)
             }
-            className="min-h-[42px] px-3.5 py-2 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
             <span>Download 5-row SAMPLE CSV</span>
@@ -157,11 +157,11 @@ export const BulkImportPage: React.FC = () => {
       </div>
 
       {/* Upload Box */}
-      <section className="bg-white border border-[#14402A]/15 rounded-xl p-5 sm:p-6 space-y-4">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-base font-bold m-0">Upload CSV file</h2>
-            <p className="text-xs text-[#14402A]/75 m-0">
+            <h2 className="text-base font-bold m-0 text-[#3B2818]">Upload CSV file</h2>
+            <p className="text-xs text-[#5C4028] m-0">
               Required columns:{' '}
               <span className="font-mono">{CSV_REQUIRED_COLUMNS.join(', ')}</span>
             </p>
@@ -187,8 +187,8 @@ export const BulkImportPage: React.FC = () => {
         </div>
 
         {selectedFileName && (
-          <p className="text-xs text-[#14402A]/80 m-0">
-            Loaded file: <strong>{selectedFileName}</strong>
+          <p className="text-xs text-[#5C4028] m-0">
+            Loaded file: <strong className="text-[#3B2818]">{selectedFileName}</strong>
           </p>
         )}
       </section>
@@ -216,7 +216,7 @@ export const BulkImportPage: React.FC = () => {
       {importSuccess && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-[#F4F9F5] border border-[#5FAE6E]/60 text-sm text-[#14402A] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5FAE6E]/60 text-sm text-[#3B2818] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
@@ -224,7 +224,7 @@ export const BulkImportPage: React.FC = () => {
               <p className="font-bold m-0">
                 Imported {importSuccess.importedCount} row(s) as pending from {importSuccess.fileName}
               </p>
-              <p className="text-xs text-[#14402A]/80 m-0 mt-0.5">
+              <p className="text-xs text-[#5C4028] m-0 mt-0.5">
                 Audit log entry created.{importSuccess.skippedInvalid > 0 ? ` Skipped ${importSuccess.skippedInvalid} invalid row(s).` : ''}
               </p>
             </div>
@@ -240,7 +240,7 @@ export const BulkImportPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/audit')}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs font-semibold hover:bg-[#F4F9F5] whitespace-nowrap"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-xs font-semibold hover:bg-[#F5EFE6] whitespace-nowrap"
             >
               View audit log
             </button>
@@ -253,24 +253,24 @@ export const BulkImportPage: React.FC = () => {
         <section className="space-y-4">
           {/* Validation Summary */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-              <p className="text-xs font-semibold text-[#14402A]/70 m-0">Total rows</p>
-              <p className="text-2xl font-bold tabular-nums mt-1 mb-0">{parseResult.rows.length}</p>
+            <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+              <p className="text-xs font-semibold text-[#5C4028] m-0">Total rows</p>
+              <p className="text-2xl font-bold tabular-nums text-[#3B2818] mt-1 mb-0">{parseResult.rows.length}</p>
             </div>
-            <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-              <p className="text-xs font-semibold text-[#14402A]/70 m-0">Valid (ready)</p>
+            <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+              <p className="text-xs font-semibold text-[#5C4028] m-0">Valid (ready)</p>
               <p className="text-2xl font-bold tabular-nums text-[#2E7D4F] mt-1 mb-0">
                 {parseResult.validCount}
               </p>
             </div>
-            <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-              <p className="text-xs font-semibold text-[#14402A]/70 m-0">Row errors</p>
+            <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+              <p className="text-xs font-semibold text-[#5C4028] m-0">Row errors</p>
               <p className="text-2xl font-bold tabular-nums text-red-800 mt-1 mb-0">
                 {parseResult.invalidCount}
               </p>
             </div>
-            <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-              <p className="text-xs font-semibold text-[#14402A]/70 m-0">Rows with warnings</p>
+            <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+              <p className="text-xs font-semibold text-[#5C4028] m-0">Rows with warnings</p>
               <p className="text-2xl font-bold tabular-nums text-amber-800 mt-1 mb-0">
                 {warningCount}
               </p>
@@ -282,7 +282,7 @@ export const BulkImportPage: React.FC = () => {
             <div
               role="group"
               aria-label="Filter preview rows"
-              className="inline-flex items-center p-1 rounded-lg bg-white border border-[#14402A]/15 self-start"
+              className="inline-flex items-center p-1 rounded-lg bg-[#FFFDF9] border border-[#5C4028]/18 self-start"
             >
               {(
                 [
@@ -299,7 +299,7 @@ export const BulkImportPage: React.FC = () => {
                   className={`min-h-[36px] px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
                     previewFilter === tab.id
                       ? 'bg-[#14402A] text-white'
-                      : 'text-[#14402A]/80 hover:bg-[#F4F9F5]'
+                      : 'text-[#5C4028] hover:bg-[#EFE6D8]'
                   }`}
                 >
                   {tab.label}
@@ -320,11 +320,11 @@ export const BulkImportPage: React.FC = () => {
           </div>
 
           {/* Table */}
-          <div className="bg-white border border-[#14402A]/15 rounded-xl overflow-hidden">
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#14402A]/12 bg-[#F4F9F5]/80 text-xs font-semibold text-[#14402A]/75">
+                  <tr className="border-b border-[#5C4028]/14 bg-[#EFE6D8]/90 text-xs font-semibold text-[#5C4028]">
                     <th className="py-2.5 px-3 w-16">Row</th>
                     <th className="py-2.5 px-3 w-28">Validation</th>
                     <th className="py-2.5 px-3">Title &amp; Organization</th>
@@ -338,11 +338,11 @@ export const BulkImportPage: React.FC = () => {
                   {filteredRows.map((row) => (
                     <tr
                       key={row.rowNumber}
-                      className={`border-b border-[#14402A]/10 last:border-0 align-top ${
-                        row.isValid ? 'hover:bg-[#F4F9F5]/50' : 'bg-red-50/40'
+                      className={`border-b border-[#5C4028]/12 last:border-0 align-top ${
+                        row.isValid ? 'hover:bg-[#EFE6D8]/50' : 'bg-red-50/40'
                       }`}
                     >
-                      <td className="py-3 px-3 font-mono text-xs tabular-nums text-[#14402A]/75">
+                      <td className="py-3 px-3 font-mono text-xs tabular-nums text-[#6E5038]">
                         #{row.rowNumber}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
@@ -359,20 +359,20 @@ export const BulkImportPage: React.FC = () => {
                         )}
                       </td>
                       <td className="py-3 px-3">
-                        <p className="font-semibold m-0">
+                        <p className="font-semibold m-0 text-[#3B2818]">
                           {row.raw.title || <span className="text-red-700 italic">(missing)</span>}
                         </p>
                         {row.raw.organization && (
-                          <p className="text-xs text-[#14402A]/75 m-0 mt-0.5">
+                          <p className="text-xs text-[#5C4028] m-0 mt-0.5">
                             {row.raw.organization}
                           </p>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-xs capitalize">
+                      <td className="py-3 px-3 text-xs capitalize text-[#3B2818]">
                         {row.raw.type || '—'}
                       </td>
-                      <td className="py-3 px-3 text-xs">{row.raw.country || '—'}</td>
-                      <td className="py-3 px-3 text-xs font-mono tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-3 text-xs text-[#3B2818]">{row.raw.country || '—'}</td>
+                      <td className="py-3 px-3 text-xs font-mono tabular-nums whitespace-nowrap text-[#3B2818]">
                         {row.raw.deadline || '—'}
                       </td>
                       <td className="py-3 px-3 text-xs space-y-1">
@@ -390,7 +390,7 @@ export const BulkImportPage: React.FC = () => {
                           </p>
                         )}
                         {row.isValid && row.warnings.length === 0 && (
-                          <span className="text-[#14402A]/70">Ready for pending queue</span>
+                          <span className="text-[#5C4028]">Ready for pending queue</span>
                         )}
                       </td>
                     </tr>

@@ -172,13 +172,13 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Intro Banner */}
-      <section className="bg-white border border-[#14402A]/15 rounded-2xl p-5 sm:p-8 shadow-sm">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-5 sm:p-8 shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
           <div className="lg:col-span-7 space-y-3">
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight m-0">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight m-0 text-[#3B2818]">
               Find verified education, work, and internship opportunities
             </h1>
-            <p className="text-base text-[#14402A]/85 max-w-2xl m-0 leading-relaxed">
+            <p className="text-base text-[#5C4028] max-w-2xl m-0 leading-relaxed">
               Every listing links directly to the official source and includes short video explainers where available. Applicants never pay to apply.
             </p>
           </div>
@@ -186,7 +186,7 @@ export const HomePage: React.FC = () => {
             <OpportunityMediaImage
               slot="hero"
               loading="eager"
-              className="aspect-[16/9] w-full rounded-xl border border-[#14402A]/10 shadow-xs"
+              className="aspect-[16/9] w-full rounded-xl border border-[#5C4028]/15 shadow-xs"
             />
           </div>
         </div>
@@ -201,7 +201,7 @@ export const HomePage: React.FC = () => {
               Search by title, location, or keyword
             </label>
             <Search
-              className="w-5 h-5 text-[#14402A]/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-5 h-5 text-[#6E5038] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -210,14 +210,14 @@ export const HomePage: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by title, country, remote, or keywords..."
-              className="w-full min-h-[44px] pl-11 pr-10 py-2 rounded-xl border border-[#14402A]/20 bg-white text-[#14402A] placeholder:text-[#14402A]/55"
+              className="w-full min-h-[44px] pl-11 pr-10 py-2 rounded-xl border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] placeholder:text-[#6E5038]/75"
             />
             {searchTerm && (
               <button
                 type="button"
                 aria-label="Clear directory search"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#14402A]/60 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#5C4028]/75 hover:text-[#3B2818] hover:bg-[#EFE6D8]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -228,7 +228,7 @@ export const HomePage: React.FC = () => {
           <div
             role="group"
             aria-label="View mode"
-            className="inline-flex items-center p-1 rounded-xl bg-white border border-[#14402A]/15 self-start"
+            className="inline-flex items-center p-1 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/18 self-start"
           >
             {viewOptions.map((option) => (
               <button
@@ -238,8 +238,8 @@ export const HomePage: React.FC = () => {
                 onClick={() => setViewMode(option.value)}
                 className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
                   viewMode === option.value
-                    ? 'bg-[#2E7D4F] text-white'
-                    : 'text-[#14402A]/80 hover:text-[#14402A] hover:bg-[#F4F9F5]'
+                    ? 'bg-[#2E7D4F] text-white shadow-xs'
+                    : 'text-[#3B2818]/85 hover:text-[#14402A] hover:bg-[#FFFDF9]/75'
                 }`}
               >
                 {option.label}
@@ -260,7 +260,7 @@ export const HomePage: React.FC = () => {
                 className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold border whitespace-nowrap transition-colors ${
                   typeFilter === opt.value
                     ? 'bg-[#14402A] text-white border-[#14402A]'
-                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                    : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
                 }`}
               >
                 {opt.label}
@@ -297,8 +297,8 @@ export const HomePage: React.FC = () => {
                 onClick={() => setRemoteFilter(opt.value)}
                 className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
                   remoteFilter === opt.value
-                    ? 'bg-[#2E7D4F] text-white border-[#2E7D4F]'
-                    : 'bg-white text-[#14402A]/85 border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                    ? 'bg-[#7A5230] text-[#FAF5EE] border-[#7A5230]'
+                    : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
                 }`}
               >
                 {opt.label}
@@ -315,7 +315,7 @@ export const HomePage: React.FC = () => {
                 id="country-filter"
                 value={countryFilter}
                 onChange={(e) => setCountryFilter(e.target.value)}
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs sm:text-sm font-medium text-[#14402A]"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-xs sm:text-sm font-medium text-[#3B2818]"
               >
                 <option value="all">All countries</option>
                 {availableCountries.map((c) => (
@@ -335,7 +335,7 @@ export const HomePage: React.FC = () => {
               id="sort-opportunities"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs sm:text-sm font-medium text-[#14402A]"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-xs sm:text-sm font-medium text-[#3B2818]"
             >
               <option value="soonest">Sort: Soonest deadline</option>
               <option value="latest">Sort: Latest deadline</option>
@@ -347,7 +347,7 @@ export const HomePage: React.FC = () => {
 
       {/* Results Status */}
       {!loading && !error && (
-        <p className="text-sm text-[#14402A]/75 m-0 tabular-nums">
+        <p className="text-sm text-[#5C4028] m-0 tabular-nums">
           Showing {filteredOpportunities.length}{' '}
           {filteredOpportunities.length === 1 ? 'opportunity' : 'opportunities'},{' '}
           {sortBy === 'soonest'
@@ -360,7 +360,7 @@ export const HomePage: React.FC = () => {
 
       {/* Loading / Error / Empty / Grid */}
       {loading ? (
-        <div className="py-12 text-center text-sm text-[#14402A]/75" role="status">
+        <div className="py-12 text-center text-sm text-[#5C4028]" role="status">
           Loading opportunities...
         </div>
       ) : error ? (
@@ -372,9 +372,9 @@ export const HomePage: React.FC = () => {
           <span>{error}</span>
         </div>
       ) : filteredOpportunities.length === 0 ? (
-        <div className="bg-white border border-[#14402A]/15 rounded-2xl p-8 text-center">
-          <h2 className="text-xl font-bold mb-2">No matching opportunities found</h2>
-          <p className="text-sm text-[#14402A]/80 max-w-md mx-auto mb-4">
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-8 text-center">
+          <h2 className="text-xl font-bold mb-2 text-[#3B2818]">No matching opportunities found</h2>
+          <p className="text-sm text-[#5C4028] max-w-md mx-auto mb-4">
             {opportunities.length === 0
               ? 'No active opportunities are published yet. Verified contributors can submit listings, or you can run the seed script to add sample listings.'
               : 'Try clearing your search terms, adjusting filters, switching view modes, or checking "Show expired".'}

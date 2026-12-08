@@ -141,9 +141,9 @@ export const UsersRolesPage: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <section className="bg-white border border-[#14402A]/15 rounded-xl p-6 space-y-2">
-        <h1 className="text-xl font-bold m-0">Admin access required</h1>
-        <p className="text-sm text-[#14402A]/80 m-0">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-6 space-y-2">
+        <h1 className="text-xl font-bold m-0 text-[#3B2818]">Admin access required</h1>
+        <p className="text-sm text-[#5C4028] m-0">
           Only administrators can list users and assign platform roles.
         </p>
       </section>
@@ -154,8 +154,8 @@ export const UsersRolesPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">Users and roles</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">Users and roles</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Assign roles across the platform team and community accounts. Administrators cannot change their own role.
           </p>
         </div>
@@ -164,7 +164,7 @@ export const UsersRolesPage: React.FC = () => {
           type="button"
           disabled={loading}
           onClick={() => void loadUsers()}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] self-start sm:self-auto whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] self-start sm:self-auto whitespace-nowrap"
         >
           Refresh
         </button>
@@ -172,37 +172,37 @@ export const UsersRolesPage: React.FC = () => {
 
       {/* Role Totals */}
       <section aria-label="Role counts" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-          <p className="text-xs font-semibold text-[#14402A]/70 m-0">Admins</p>
-          <p className="text-2xl font-bold tabular-nums mt-1 mb-0">{roleCounts.admin}</p>
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+          <p className="text-xs font-semibold text-[#5C4028] m-0">Admins</p>
+          <p className="text-2xl font-bold tabular-nums text-[#3B2818] mt-1 mb-0">{roleCounts.admin}</p>
         </div>
-        <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-          <p className="text-xs font-semibold text-[#14402A]/70 m-0">Moderators</p>
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+          <p className="text-xs font-semibold text-[#5C4028] m-0">Moderators</p>
           <p className="text-2xl font-bold tabular-nums text-[#2E7D4F] mt-1 mb-0">
             {roleCounts.moderator}
           </p>
         </div>
-        <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-          <p className="text-xs font-semibold text-[#14402A]/70 m-0">Contributors</p>
-          <p className="text-2xl font-bold tabular-nums mt-1 mb-0">{roleCounts.contributor}</p>
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+          <p className="text-xs font-semibold text-[#5C4028] m-0">Contributors</p>
+          <p className="text-2xl font-bold tabular-nums text-[#3B2818] mt-1 mb-0">{roleCounts.contributor}</p>
         </div>
-        <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-          <p className="text-xs font-semibold text-[#14402A]/70 m-0">Visitors</p>
-          <p className="text-2xl font-bold tabular-nums mt-1 mb-0">{roleCounts.visitor}</p>
+        <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+          <p className="text-xs font-semibold text-[#5C4028] m-0">Visitors</p>
+          <p className="text-2xl font-bold tabular-nums text-[#3B2818] mt-1 mb-0">{roleCounts.visitor}</p>
         </div>
       </section>
 
       {/* Search & Filter */}
       <section
         aria-label="Search and filter users"
-        className="bg-white border border-[#14402A]/15 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
         <div className="relative flex-1 max-w-md">
           <label htmlFor="users-search" className="sr-only">
             Search users
           </label>
           <Search
-            className="w-4 h-4 text-[#14402A]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[#6E5038] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -211,7 +211,7 @@ export const UsersRolesPage: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search name, email, or UID..."
-            className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+            className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
           />
         </div>
 
@@ -223,7 +223,7 @@ export const UsersRolesPage: React.FC = () => {
             id="users-role-filter"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
-            className="min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+            className="min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
           >
             <option value="all">All roles ({users.length})</option>
             <option value="admin">Admin ({roleCounts.admin})</option>
@@ -247,7 +247,7 @@ export const UsersRolesPage: React.FC = () => {
       {statusMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-[#F4F9F5] border border-[#5FAE6E]/60 text-sm text-[#14402A] flex items-start gap-2.5"
+          className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5FAE6E]/60 text-sm text-[#3B2818] flex items-start gap-2.5"
         >
           <CheckCircle2 className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
@@ -255,21 +255,21 @@ export const UsersRolesPage: React.FC = () => {
       )}
 
       {/* Users Table */}
-      <section className="bg-white border border-[#14402A]/15 rounded-xl overflow-hidden">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-[#14402A]/75" role="status">
+          <div className="p-8 text-center text-sm text-[#5C4028]" role="status">
             Loading users...
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="p-8 text-center space-y-2">
-            <Users className="w-8 h-8 text-[#14402A]/40 mx-auto" aria-hidden="true" />
-            <p className="text-sm font-semibold m-0">No matching users found</p>
+            <Users className="w-8 h-8 text-[#8B5E34]/60 mx-auto" aria-hidden="true" />
+            <p className="text-sm font-semibold m-0 text-[#3B2818]">No matching users found</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#14402A]/12 bg-[#F4F9F5]/80 text-xs font-semibold text-[#14402A]/75">
+                <tr className="border-b border-[#5C4028]/14 bg-[#EFE6D8]/90 text-xs font-semibold text-[#5C4028]">
                   <th className="py-2.5 px-4">User</th>
                   <th className="py-2.5 px-3">Email</th>
                   <th className="py-2.5 px-3">Current Role</th>
@@ -287,10 +287,10 @@ export const UsersRolesPage: React.FC = () => {
                   return (
                     <tr
                       key={u.uid}
-                      className="border-b border-[#14402A]/10 last:border-0 hover:bg-[#F4F9F5]/50 align-top"
+                      className="border-b border-[#5C4028]/12 last:border-0 hover:bg-[#EFE6D8]/50 align-top"
                     >
                       <td className="py-3 px-4">
-                        <p className="font-semibold m-0">
+                        <p className="font-semibold m-0 text-[#3B2818]">
                           {u.displayName || 'Unnamed user'}
                           {isSelf && (
                             <span className="ml-2 text-xs font-semibold text-[#2E7D4F]">
@@ -298,32 +298,32 @@ export const UsersRolesPage: React.FC = () => {
                             </span>
                           )}
                         </p>
-                        <p className="font-mono text-xs text-[#14402A]/65 m-0 mt-0.5 break-all">
+                        <p className="font-mono text-xs text-[#6E5038] m-0 mt-0.5 break-all">
                           {u.uid}
                         </p>
                       </td>
-                      <td className="py-3 px-3 text-xs">
-                        {u.email || <span className="text-[#14402A]/55">—</span>}
+                      <td className="py-3 px-3 text-xs text-[#3B2818]">
+                        {u.email || <span className="text-[#6E5038]">—</span>}
                       </td>
                       <td className="py-3 px-3 text-xs font-semibold whitespace-nowrap">
                         <span
                           className={
                             u.role === 'admin' || u.role === 'moderator'
                               ? 'text-[#2E7D4F]'
-                              : 'text-[#14402A]/80'
+                              : 'text-[#5C4028]'
                           }
                         >
                           {formatRoleLabel(u.role)}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-xs tabular-nums whitespace-nowrap text-[#14402A]/75">
+                      <td className="py-3 px-3 text-xs tabular-nums whitespace-nowrap text-[#5C4028]">
                         {u.createdAt?.toDate
                           ? u.createdAt.toDate().toLocaleDateString()
                           : '—'}
                       </td>
                       <td className="py-3 px-4">
                         {isSelf ? (
-                          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#14402A]/70 py-2">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6E5038] py-2">
                             <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>Cannot change your own role</span>
                           </div>
@@ -342,7 +342,7 @@ export const UsersRolesPage: React.FC = () => {
                                   [u.uid]: e.target.value as UserRole,
                                 }))
                               }
-                              className="min-h-[38px] px-2.5 py-1 rounded-md border border-[#14402A]/25 bg-white text-xs font-semibold"
+                              className="min-h-[38px] px-2.5 py-1 rounded-md border border-[#5C4028]/25 bg-white text-xs font-semibold text-[#3B2818]"
                             >
                               {ALLOWED_USER_ROLES.map((r) => (
                                 <option key={r} value={r}>
@@ -368,7 +368,7 @@ export const UsersRolesPage: React.FC = () => {
                                     }))
                                   }
                                   placeholder="Optional reason..."
-                                  className="min-h-[38px] px-2.5 py-1 rounded-md border border-[#14402A]/20 bg-white text-xs sm:w-44"
+                                  className="min-h-[38px] px-2.5 py-1 rounded-md border border-[#5C4028]/25 bg-white text-xs text-[#3B2818] sm:w-44"
                                 />
                                 <button
                                   type="button"

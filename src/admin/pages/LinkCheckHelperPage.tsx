@@ -220,8 +220,8 @@ export const LinkCheckHelperPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">Link check helper</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">Link check helper</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Select listings to test their official links. This tool never changes listing status automatically.
           </p>
         </div>
@@ -229,14 +229,14 @@ export const LinkCheckHelperPage: React.FC = () => {
           type="button"
           disabled={loading || running}
           onClick={() => void loadData()}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] self-start sm:self-auto whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] self-start sm:self-auto whitespace-nowrap"
         >
           Refresh list
         </button>
       </div>
 
       {/* Browser Security Advisory */}
-      <div className="p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/15 text-xs text-[#14402A]/85 flex items-start gap-2.5">
+      <div className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/18 text-xs text-[#3B2818] flex items-start gap-2.5">
         <HelpCircle className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
         <p className="m-0 leading-relaxed">
           <strong>About browser-based link checks:</strong> Many university, government, and NGO websites block cross-origin browser requests for security. When a site blocks status inspection, the result is labeled{' '}
@@ -247,24 +247,24 @@ export const LinkCheckHelperPage: React.FC = () => {
       {/* Results Summary Strip */}
       {summaryCounts.total > 0 && (
         <section aria-label="Link check summary" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-[#14402A]/70 m-0">Checked</p>
-            <p className="text-2xl font-bold tabular-nums mt-1 mb-0">{summaryCounts.total}</p>
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+            <p className="text-xs font-semibold text-[#5C4028] m-0">Checked</p>
+            <p className="text-2xl font-bold tabular-nums text-[#3B2818] mt-1 mb-0">{summaryCounts.total}</p>
           </div>
-          <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-[#14402A]/70 m-0">Loaded</p>
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+            <p className="text-xs font-semibold text-[#5C4028] m-0">Loaded</p>
             <p className="text-2xl font-bold tabular-nums text-[#2E7D4F] mt-1 mb-0">
               {summaryCounts.ok}
             </p>
           </div>
-          <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-[#14402A]/70 m-0">Could not verify</p>
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+            <p className="text-xs font-semibold text-[#5C4028] m-0">Could not verify</p>
             <p className="text-2xl font-bold tabular-nums text-amber-800 mt-1 mb-0">
               {summaryCounts.unverified}
             </p>
           </div>
-          <div className="bg-white border border-[#14402A]/15 rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-[#14402A]/70 m-0">Failed to load</p>
+          <div className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-3.5">
+            <p className="text-xs font-semibold text-[#5C4028] m-0">Failed to load</p>
             <p className="text-2xl font-bold tabular-nums text-red-800 mt-1 mb-0">
               {summaryCounts.failed}
             </p>
@@ -275,7 +275,7 @@ export const LinkCheckHelperPage: React.FC = () => {
       {/* Controls Toolbar */}
       <section
         aria-label="Filter and check links"
-        className="bg-white border border-[#14402A]/15 rounded-xl p-4 space-y-3"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-4 space-y-3"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row gap-3 flex-1">
@@ -284,7 +284,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                 Search opportunities
               </label>
               <Search
-                className="w-4 h-4 text-[#14402A]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#6E5038] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -293,7 +293,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search title, org, or URL..."
-                className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+                className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               />
             </div>
 
@@ -305,7 +305,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                 id="linkcheck-status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'all' | OpportunityStatus)}
-                className="min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm"
+                className="min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
               >
                 <option value="published">Published only</option>
                 <option value="pending">Pending only</option>
@@ -320,7 +320,7 @@ export const LinkCheckHelperPage: React.FC = () => {
               type="button"
               disabled={filteredItems.length === 0 || running}
               onClick={selectAllVisible}
-              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs font-semibold hover:bg-[#F4F9F5] disabled:opacity-50"
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-xs font-semibold text-[#3B2818] hover:bg-[#EFE6D8] disabled:opacity-50"
             >
               Select all visible ({filteredItems.length})
             </button>
@@ -329,7 +329,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                 type="button"
                 disabled={running}
                 onClick={clearSelection}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-xs font-semibold hover:bg-[#F4F9F5] disabled:opacity-50"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-xs font-semibold text-[#3B2818] hover:bg-[#EFE6D8] disabled:opacity-50"
               >
                 Clear ({selectedIds.size})
               </button>
@@ -367,20 +367,20 @@ export const LinkCheckHelperPage: React.FC = () => {
       )}
 
       {/* Selection & Link Results Table */}
-      <section className="bg-white border border-[#14402A]/15 rounded-xl overflow-hidden">
+      <section className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-[#14402A]/75" role="status">
+          <div className="p-8 text-center text-sm text-[#5C4028]" role="status">
             Loading opportunities...
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#14402A]/75">
+          <div className="p-8 text-center text-sm text-[#5C4028]">
             No opportunities match your filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#14402A]/12 bg-[#F4F9F5]/80 text-xs font-semibold text-[#14402A]/75">
+                <tr className="border-b border-[#5C4028]/14 bg-[#EFE6D8]/90 text-xs font-semibold text-[#5C4028]">
                   <th className="py-2.5 px-4 w-10">
                     <span className="sr-only">Select</span>
                   </th>
@@ -399,7 +399,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                   return (
                     <tr
                       key={opp.id}
-                      className="border-b border-[#14402A]/10 last:border-0 hover:bg-[#F4F9F5]/50 align-top"
+                      className="border-b border-[#5C4028]/12 last:border-0 hover:bg-[#EFE6D8]/50 align-top"
                     >
                       <td className="py-3 px-4">
                         <input
@@ -412,20 +412,20 @@ export const LinkCheckHelperPage: React.FC = () => {
                         />
                       </td>
                       <td className="py-3 px-3">
-                        <p className="font-semibold m-0">{opp.title}</p>
-                        <p className="text-xs text-[#14402A]/75 m-0 mt-0.5 capitalize">
+                        <p className="font-semibold m-0 text-[#3B2818]">{opp.title}</p>
+                        <p className="text-xs text-[#5C4028] m-0 mt-0.5 capitalize">
                           {formatOpportunityType(opp.type)} · {opp.status.replace('_', ' ')} ·{' '}
                           <span className="tabular-nums">{formatDeadline(opp.deadline)}</span>
                         </p>
                       </td>
-                      <td className="py-3 px-3 text-xs break-all max-w-xs text-[#14402A]/85">
+                      <td className="py-3 px-3 text-xs break-all max-w-xs text-[#5C4028]">
                         {opp.officialLink}
                       </td>
                       <td className="py-3 px-3 text-xs">
                         {!outcome ? (
-                          <span className="text-[#14402A]/55">Not checked</span>
+                          <span className="text-[#6E5038]">Not checked</span>
                         ) : outcome.status === 'checking' ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#14402A]/80 font-semibold">
+                          <span className="inline-flex items-center gap-1.5 text-[#5C4028] font-semibold">
                             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                             <span>Checking...</span>
                           </span>
@@ -436,7 +436,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                               <span>{outcome.detail}</span>
                             </span>
                             {outcome.checkedAt && (
-                              <p className="text-[11px] text-[#14402A]/60 m-0 tabular-nums">
+                              <p className="text-[11px] text-[#6E5038] m-0 tabular-nums">
                                 Checked {outcome.checkedAt}
                               </p>
                             )}
@@ -448,7 +448,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                               <span>{outcome.detail}</span>
                             </span>
                             {outcome.checkedAt && (
-                              <p className="text-[11px] text-[#14402A]/60 m-0 tabular-nums">
+                              <p className="text-[11px] text-[#6E5038] m-0 tabular-nums">
                                 Checked {outcome.checkedAt}
                               </p>
                             )}
@@ -460,7 +460,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                               <span>{outcome.detail}</span>
                             </span>
                             {outcome.checkedAt && (
-                              <p className="text-[11px] text-[#14402A]/60 m-0 tabular-nums">
+                              <p className="text-[11px] text-[#6E5038] m-0 tabular-nums">
                                 Checked {outcome.checkedAt}
                               </p>
                             )}
@@ -473,7 +473,7 @@ export const LinkCheckHelperPage: React.FC = () => {
                             href={safeLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="min-h-[36px] px-3 py-1 rounded-md border border-[#14402A]/20 bg-white text-xs font-semibold text-[#14402A] hover:bg-[#F4F9F5] inline-flex items-center gap-1 whitespace-nowrap"
+                            className="min-h-[36px] px-3 py-1 rounded-md border border-[#5C4028]/25 bg-[#FFFDF9] text-xs font-semibold text-[#3B2818] hover:bg-[#EFE6D8] inline-flex items-center gap-1 whitespace-nowrap"
                           >
                             <span>Open link</span>
                             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

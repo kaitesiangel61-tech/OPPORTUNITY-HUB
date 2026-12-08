@@ -410,15 +410,15 @@ export const SingleEntryPage: React.FC = () => {
     <div className="max-w-3xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold m-0">Add opportunity</h1>
-          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold m-0 text-[#3B2818]">Add opportunity</h1>
+          <p className="text-sm text-[#5C4028] m-0 mt-1">
             Create a single opportunity manually as a pending draft or publish immediately after checking the source.
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/review')}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] self-start sm:self-auto whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-sm font-semibold text-[#3B2818] hover:bg-[#EFE6D8] self-start sm:self-auto whitespace-nowrap"
         >
           Go to review queue
         </button>
@@ -427,15 +427,15 @@ export const SingleEntryPage: React.FC = () => {
       {/* Single-Search AI Autofill */}
       <section
         aria-labelledby="admin-ai-extract-heading"
-        className="p-4 sm:p-5 rounded-xl bg-[#F4F9F5] border border-[#2E7D4F]/25 space-y-3"
+        className="p-4 sm:p-5 rounded-xl bg-[#EFE6D8] border border-[#2E7D4F]/30 space-y-3"
       >
         <div className="flex items-start gap-2.5">
           <Sparkles className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 id="admin-ai-extract-heading" className="text-sm font-bold text-[#14402A] m-0">
+            <h2 id="admin-ai-extract-heading" className="text-sm font-bold text-[#3B2818] m-0">
               Auto-fill with a single search
             </h2>
-            <p className="text-xs text-[#14402A]/80 m-0 mt-0.5">
+            <p className="text-xs text-[#5C4028] m-0 mt-0.5">
               Enter an opportunity name or paste an official link to pre-fill fields automatically. Staff must still verify the official source before publishing.
             </p>
           </div>
@@ -459,7 +459,7 @@ export const SingleEntryPage: React.FC = () => {
                 }
               }}
               placeholder="e.g., Chevening Scholarships or https://www.chevening.org/..."
-              className="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-lg border border-[#14402A]/25 bg-white text-sm text-[#14402A]"
+              className="w-full min-h-[44px] pl-3.5 pr-10 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-sm text-[#3B2818]"
             />
             {aiQuery && (
               <button
@@ -469,7 +469,7 @@ export const SingleEntryPage: React.FC = () => {
                   setAiQuery('');
                   setExtractError(null);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#14402A]/60 hover:text-[#14402A] hover:bg-[#F4F9F5]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-[#5C4028]/70 hover:text-[#3B2818] hover:bg-[#EFE6D8]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -508,7 +508,7 @@ export const SingleEntryPage: React.FC = () => {
         {extractStatus && (
           <div
             role="status"
-            className="p-3 rounded-lg bg-white border border-[#2E7D4F]/30 text-xs text-[#14402A] space-y-2"
+            className="p-3 rounded-lg bg-[#FFFDF9] border border-[#2E7D4F]/35 text-xs text-[#3B2818] space-y-2"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-2">
@@ -519,7 +519,7 @@ export const SingleEntryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleUndoExtract}
-                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#14402A]/20 text-[#14402A] font-semibold hover:bg-[#F4F9F5] whitespace-nowrap"
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#5C4028]/25 text-[#3B2818] font-semibold hover:bg-[#EFE6D8] whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Undo</span>
@@ -535,8 +535,8 @@ export const SingleEntryPage: React.FC = () => {
               </div>
             )}
             {extractedSources.length > 0 && (
-              <div className="pt-1.5 border-t border-[#14402A]/10">
-                <p className="font-semibold text-[#14402A]/80 m-0 mb-1">
+              <div className="pt-1.5 border-t border-[#5C4028]/12">
+                <p className="font-semibold text-[#5C4028] m-0 mb-1">
                   Search sources to verify:
                 </p>
                 <ul className="m-0 pl-4 space-y-1">
@@ -546,7 +546,7 @@ export const SingleEntryPage: React.FC = () => {
                         href={src.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#2E7D4F] hover:underline break-all"
+                        className="inline-flex items-center gap-1 text-[#2E7D4F] hover:text-[#14402A] hover:underline break-all"
                       >
                         <span>{src.title}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -573,7 +573,7 @@ export const SingleEntryPage: React.FC = () => {
       {successMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-[#F4F9F5] border border-[#5FAE6E]/60 text-sm text-[#14402A] flex items-start gap-2.5"
+          className="p-4 rounded-xl bg-[#EFE6D8] border border-[#2E7D4F]/35 text-sm text-[#3B2818] flex items-start gap-2.5"
         >
           <CheckCircle2 className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{successMessage}</span>
@@ -616,7 +616,7 @@ export const SingleEntryPage: React.FC = () => {
           e.preventDefault();
           void handleSubmit('draft');
         }}
-        className="bg-white border border-[#14402A]/15 rounded-xl p-5 sm:p-7 space-y-6"
+        className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-5 sm:p-7 space-y-6"
         noValidate
       >
         {/* Title & Type */}
@@ -633,7 +633,7 @@ export const SingleEntryPage: React.FC = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Official program or role title"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
 
@@ -645,7 +645,7 @@ export const SingleEntryPage: React.FC = () => {
               id="single-type"
               value={type}
               onChange={(e) => setType(e.target.value as OpportunityType)}
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             >
               <option value="education">Education</option>
               <option value="work">Work</option>
@@ -655,8 +655,8 @@ export const SingleEntryPage: React.FC = () => {
         </div>
 
         {/* Organization selection */}
-        <fieldset className="space-y-3 pt-2 border-t border-[#14402A]/10">
-          <legend className="text-sm font-semibold text-[#14402A] px-0">Organization</legend>
+        <fieldset className="space-y-3 pt-2 border-t border-[#5C4028]/12">
+          <legend className="text-sm font-semibold text-[#3B2818] px-0">Organization</legend>
 
           <div className="flex flex-wrap gap-2">
             <button
@@ -666,7 +666,7 @@ export const SingleEntryPage: React.FC = () => {
               className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
                 orgMode === 'existing'
                   ? 'bg-[#14402A] text-white border-[#14402A]'
-                  : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                  : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
               }`}
             >
               Choose from list
@@ -679,7 +679,7 @@ export const SingleEntryPage: React.FC = () => {
                 className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
                   orgMode === 'new_directory'
                     ? 'bg-[#14402A] text-white border-[#14402A]'
-                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                    : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
                 }`}
               >
                 Add new organization
@@ -692,7 +692,7 @@ export const SingleEntryPage: React.FC = () => {
                 className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
                   orgMode === 'custom_name'
                     ? 'bg-[#14402A] text-white border-[#14402A]'
-                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                    : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
                 }`}
               >
                 Enter organization name
@@ -706,7 +706,7 @@ export const SingleEntryPage: React.FC = () => {
                 className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
                   orgMode === 'custom_name'
                     ? 'bg-[#14402A] text-white border-[#14402A]'
-                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                    : 'bg-[#FFFDF9] text-[#3B2818] border-[#5C4028]/22 hover:bg-[#EFE6D8]'
                 }`}
               >
                 Unlisted name only
@@ -724,7 +724,7 @@ export const SingleEntryPage: React.FC = () => {
                 disabled={orgsLoading}
                 value={selectedOrgId}
                 onChange={(e) => setSelectedOrgId(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
               >
                 <option value="">
                   {orgsLoading ? 'Loading organizations...' : '— None / Select organization —'}
@@ -751,10 +751,10 @@ export const SingleEntryPage: React.FC = () => {
                 value={customOrgName}
                 onChange={(e) => setCustomOrgName(e.target.value)}
                 placeholder="Issuing organization name"
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
               />
               {!isAdmin && (
-                <p className="text-xs text-[#14402A]/75 flex items-center gap-1.5 m-0">
+                <p className="text-xs text-[#5C4028] flex items-center gap-1.5 m-0">
                   <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     Only administrators can add verified records to the Organizations directory.
@@ -765,8 +765,8 @@ export const SingleEntryPage: React.FC = () => {
           )}
 
           {orgMode === 'new_directory' && isAdmin && (
-            <div className="p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/12 space-y-3">
-              <p className="text-xs font-semibold text-[#14402A] m-0">
+            <div className="p-4 rounded-xl bg-[#EFE6D8] border border-[#5C4028]/15 space-y-3">
+              <p className="text-xs font-semibold text-[#3B2818] m-0">
                 New directory organization (created and linked on save)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -780,7 +780,7 @@ export const SingleEntryPage: React.FC = () => {
                     maxLength={FIELD_LIMITS.ORG_NAME_MAX}
                     value={newOrgName}
                     onChange={(e) => setNewOrgName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm"
                   />
                 </div>
                 <div>
@@ -794,7 +794,7 @@ export const SingleEntryPage: React.FC = () => {
                     value={newOrgWebsite}
                     onChange={(e) => setNewOrgWebsite(e.target.value)}
                     placeholder="https://example.org"
-                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm"
                   />
                 </div>
                 <div>
@@ -807,7 +807,7 @@ export const SingleEntryPage: React.FC = () => {
                     maxLength={FIELD_LIMITS.ORG_COUNTRY_MAX}
                     value={newOrgCountry}
                     onChange={(e) => setNewOrgCountry(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm"
                   />
                 </div>
                 <div>
@@ -820,7 +820,7 @@ export const SingleEntryPage: React.FC = () => {
                     maxLength={FIELD_LIMITS.ORG_CONTACT_EMAIL_MAX}
                     value={newOrgEmail}
                     onChange={(e) => setNewOrgEmail(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#5C4028]/25 bg-white text-sm"
                   />
                 </div>
               </div>
@@ -838,7 +838,7 @@ export const SingleEntryPage: React.FC = () => {
         </fieldset>
 
         {/* Location, Country, Remote, Deadline */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-[#14402A]/10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-[#5C4028]/12">
           <div>
             <label htmlFor="single-location" className="block text-sm font-semibold mb-1.5">
               Location <span className="text-red-700">*</span>
@@ -851,7 +851,7 @@ export const SingleEntryPage: React.FC = () => {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="City or Global"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
 
@@ -867,7 +867,7 @@ export const SingleEntryPage: React.FC = () => {
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               placeholder="Country or Global"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
 
@@ -878,7 +878,7 @@ export const SingleEntryPage: React.FC = () => {
             <div
               role="group"
               aria-label="Remote participation"
-              className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border border-[#14402A]/20 bg-[#F4F9F5]"
+              className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border border-[#5C4028]/20 bg-[#EFE6D8]"
             >
               {(
                 [
@@ -897,7 +897,7 @@ export const SingleEntryPage: React.FC = () => {
                     className={`min-h-[34px] px-2 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-[#2E7D4F] text-white'
-                        : 'text-[#14402A]/85 hover:bg-white/70'
+                        : 'text-[#3B2818]/85 hover:bg-[#FFFDF9]/80'
                     }`}
                   >
                     {opt.label}
@@ -917,7 +917,7 @@ export const SingleEntryPage: React.FC = () => {
               required
               value={deadlineDate}
               onChange={(e) => setDeadlineDate(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] tabular-nums"
+              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818] tabular-nums"
             />
           </div>
         </div>
@@ -934,7 +934,7 @@ export const SingleEntryPage: React.FC = () => {
                 className={`text-xs font-semibold tabular-nums ${
                   summaryCount > FIELD_LIMITS.OPP_SUMMARY_MAX
                     ? 'text-red-800'
-                    : 'text-[#14402A]/70'
+                    : 'text-[#5C4028]'
                 }`}
               >
                 {summaryCount} / {FIELD_LIMITS.OPP_SUMMARY_MAX}
@@ -948,7 +948,7 @@ export const SingleEntryPage: React.FC = () => {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Concise description of the opportunity and who should apply."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
 
@@ -964,7 +964,7 @@ export const SingleEntryPage: React.FC = () => {
               value={eligibility}
               onChange={(e) => setEligibility(e.target.value)}
               placeholder="Required qualifications, residency, or experience."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
         </div>
@@ -983,7 +983,7 @@ export const SingleEntryPage: React.FC = () => {
               value={officialLink}
               onChange={(e) => setOfficialLink(e.target.value)}
               placeholder="https://official-site.example/opportunity"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
 
@@ -998,14 +998,14 @@ export const SingleEntryPage: React.FC = () => {
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               placeholder="https://www.youtube.com/watch?v=..."
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
             />
           </div>
         </div>
 
         {/* Source verification */}
-        <fieldset className="pt-3 border-t border-[#14402A]/10 space-y-3">
-          <legend className="text-sm font-bold text-[#14402A]">
+        <fieldset className="pt-3 border-t border-[#5C4028]/12 space-y-3">
+          <legend className="text-sm font-bold text-[#3B2818]">
             Source verification (required for Publish now)
           </legend>
 
@@ -1021,7 +1021,7 @@ export const SingleEntryPage: React.FC = () => {
                 value={sourceName}
                 onChange={(e) => setSourceName(e.target.value)}
                 placeholder="Official portal or bulletin"
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
               />
             </div>
 
@@ -1036,7 +1036,7 @@ export const SingleEntryPage: React.FC = () => {
                 value={sourceUrl}
                 onChange={(e) => setSourceUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818]"
               />
             </div>
 
@@ -1049,7 +1049,7 @@ export const SingleEntryPage: React.FC = () => {
                 type="date"
                 value={dateChecked}
                 onChange={(e) => setDateChecked(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] tabular-nums"
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#5C4028]/25 bg-white text-[#3B2818] tabular-nums"
               />
             </div>
           </div>
@@ -1074,7 +1074,7 @@ export const SingleEntryPage: React.FC = () => {
           <button
             type="submit"
             disabled={busyMode !== null}
-            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] text-sm font-semibold hover:bg-[#F4F9F5] disabled:opacity-60 whitespace-nowrap"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] disabled:opacity-60 whitespace-nowrap"
           >
             {busyMode === 'draft' ? 'Saving draft...' : 'Save as draft'}
           </button>
