@@ -1,0 +1,532 @@
+import React, { useEffect, useState } from 'react';
+import { MailCheck, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { PasswordInput } from '../components/PasswordInput';
+import { useAuth } from '../context/AuthContext';
+import { useRouter } from '../lib/router';
+import { FIELD_LIMITS } from '../lib/validation';
+
+function getSafeRedirect(rawRedirect: string | null): string {
+  if (!rawRedirect) return '/';
+  if (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
+    return rawRedirect;
+  }
+  return '/';
+}
+
+const VerificationCard: React.FC<{ email?: string | null; onVerified: () => void }> = ({
+  email,
+  onVerified,
+}) => {
+  const { resendVerification, refreshVerification, signOut } = useAuth();
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleResend = async () => {
+    setBusy(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const res = await resendVerification();
+    if (res.ok) {
+      setStatusMessage(res.message);
+    } else {
+      setErrorMessage(res.message);
+    }
+    setBusy(false);
+  };
+
+  const handleCheck = async () => {
+    setBusy(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const verified = await refreshVerification();
+    setBusy(false);
+    if (verified) {
+      onVerified();
+    } else {
+      setErrorMessage(
+        'Your email is still marked as unverified. Please open the verification link in your inbox and try again.'
+      );
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="verify-heading"
+      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+    >
+      <div className="flex items-center gap-3 mb-3">
+        <MailCheck className="w-6 h-6 text-[#2E7D4F] shrink-0" aria-hidden="true" />
+        <h1 id="verify-heading" className="text-2xl font-bold">
+          Verify your email
+        </h1>
+      </div>
+      <p className="text-sm text-[#14402A]/85 mb-4">
+        We sent a verification link{email ? ` to ${email}` : ''}. You must verify your email address before signing in or submitting opportunities.
+      </p>
+
+      {statusMessage && (
+        <div
+          role="status"
+          className="mb-4 p-3 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{statusMessage}</span>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="mb-4 p-3 rounded-lg bg-red-50 border border-red-300 text-sm text-red-900 flex items-start gap-2"
+        >
+          <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={handleCheck}
+          disabled={busy}
+          className="min-h-[44px] w-full px-4 py-2.5 rounded-lg bg-[#2E7D4F] text-white font-semibold hover:bg-[#14402A] transition-colors disabled:opacity-60"
+        >
+          {busy ? 'Checking...' : 'I have verified my email'}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={busy}
+          className="min-h-[44px] w-full px-4 py-2.5 rounded-lg border border-[#14402A]/25 text-[#14402A] font-semibold hover:bg-[#F4F9F5] transition-colors disabled:opacity-60"
+        >
+          Resend verification email
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="min-h-[44px] w-full px-4 py-2 text-sm text-[#14402A]/80 underline underline-offset-4 hover:text-[#14402A]"
+        >
+          Use a different email
+        </button>
+      </div>
+    </section>
+  );
+};
+
+export const LoginPage: React.FC = () => {
+  const { navigate, getQueryParam } = useRouter();
+  const { signIn, isVerifiedUser, needsVerification, firebaseUser } = useAuth();
+  const redirectTarget = getSafeRedirect(getQueryParam('redirect'));
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isVerifiedUser) {
+      navigate(redirectTarget, { replace: true });
+    }
+  }, [isVerifiedUser, navigate, redirectTarget]);
+
+  if (needsVerification) {
+    return (
+      <VerificationCard
+        email={firebaseUser?.email}
+        onVerified={() => navigate(redirectTarget, { replace: true })}
+      />
+    );
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!email.trim() || !password) {
+      setError('Please enter both your email address and password.');
+      return;
+    }
+
+    setSubmitting(true);
+    const result = await signIn(email, password);
+    setSubmitting(false);
+
+    if (result.ok) {
+      navigate(redirectTarget, { replace: true });
+    } else if (result.error) {
+      setError(result.error);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="login-heading"
+      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+    >
+      <h1 id="login-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+        Sign in
+      </h1>
+      <p className="text-sm text-[#14402A]/80 mb-6">
+        Sign in with your verified email address to submit opportunities, save listings, or manage your account.
+      </p>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-300 text-sm text-red-900 flex items-start gap-2"
+        >
+          <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label htmlFor="login-email" className="block text-sm font-semibold mb-1.5">
+            Email address
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+          />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="login-password" className="block text-sm font-semibold">
+              Password
+            </label>
+            <a
+              href="/forgot-password"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/forgot-password');
+              }}
+              className="text-sm text-[#2E7D4F] underline underline-offset-4 hover:text-[#14402A]"
+            >
+              Forgot password?
+            </a>
+          </div>
+          <PasswordInput
+            id="login-password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="min-h-[44px] w-full px-5 py-2.5 rounded-lg bg-[#2E7D4F] text-white font-semibold hover:bg-[#14402A] transition-colors disabled:opacity-60"
+        >
+          {submitting ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-sm text-center text-[#14402A]/80">
+        New to Opportunity Hub?{' '}
+        <a
+          href="/signup"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate(
+              redirectTarget !== '/'
+                ? `/signup?redirect=${encodeURIComponent(redirectTarget)}`
+                : '/signup'
+            );
+          }}
+          className="font-semibold text-[#2E7D4F] underline underline-offset-4 hover:text-[#14402A]"
+        >
+          Create an account
+        </a>
+      </p>
+    </section>
+  );
+};
+
+export const SignUpPage: React.FC = () => {
+  const { navigate, getQueryParam } = useRouter();
+  const { signUp, isVerifiedUser, needsVerification, firebaseUser } = useAuth();
+  const redirectTarget = getSafeRedirect(getQueryParam('redirect'));
+
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isVerifiedUser) {
+      navigate(redirectTarget, { replace: true });
+    }
+  }, [isVerifiedUser, navigate, redirectTarget]);
+
+  if (needsVerification) {
+    return (
+      <VerificationCard
+        email={firebaseUser?.email}
+        onVerified={() => navigate(redirectTarget, { replace: true })}
+      />
+    );
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const trimmedName = displayName.trim();
+    if (trimmedName.length < FIELD_LIMITS.USER_DISPLAY_NAME_MIN) {
+      setError('Please enter a display name.');
+      return;
+    }
+    if (trimmedName.length > FIELD_LIMITS.USER_DISPLAY_NAME_MAX) {
+      setError(`Display name must be ${FIELD_LIMITS.USER_DISPLAY_NAME_MAX} characters or fewer.`);
+      return;
+    }
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
+    const result = await signUp(trimmedName, email, password);
+    setSubmitting(false);
+
+    if (!result.ok && result.error) {
+      setError(result.error);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="signup-heading"
+      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+    >
+      <h1 id="signup-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+        Create an account
+      </h1>
+      <p className="text-sm text-[#14402A]/80 mb-6">
+        Sign up as a contributor. You will need to verify your email address before submitting listings.
+      </p>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-300 text-sm text-red-900 flex items-start gap-2"
+        >
+          <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label htmlFor="signup-name" className="block text-sm font-semibold mb-1.5">
+            Display name
+          </label>
+          <input
+            id="signup-name"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={FIELD_LIMITS.USER_DISPLAY_NAME_MAX}
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="signup-email" className="block text-sm font-semibold mb-1.5">
+            Email address
+          </label>
+          <input
+            id="signup-email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={FIELD_LIMITS.USER_EMAIL_MAX}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="signup-password" className="block text-sm font-semibold mb-1.5">
+            Password (minimum 6 characters)
+          </label>
+          <PasswordInput
+            id="signup-password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="signup-confirm" className="block text-sm font-semibold mb-1.5">
+            Confirm password
+          </label>
+          <PasswordInput
+            id="signup-confirm"
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="min-h-[44px] w-full px-5 py-2.5 rounded-lg bg-[#2E7D4F] text-white font-semibold hover:bg-[#14402A] transition-colors disabled:opacity-60"
+        >
+          {submitting ? 'Creating account...' : 'Create account'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-sm text-center text-[#14402A]/80">
+        Already have an account?{' '}
+        <a
+          href="/login"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate(
+              redirectTarget !== '/'
+                ? `/login?redirect=${encodeURIComponent(redirectTarget)}`
+                : '/login'
+            );
+          }}
+          className="font-semibold text-[#2E7D4F] underline underline-offset-4 hover:text-[#14402A]"
+        >
+          Sign in
+        </a>
+      </p>
+    </section>
+  );
+};
+
+export const ForgotPasswordPage: React.FC = () => {
+  const { navigate } = useRouter();
+  const { resetPassword } = useAuth();
+
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
+
+    setSubmitting(true);
+    const res = await resetPassword(email);
+    setSubmitting(false);
+
+    if (res.ok) {
+      setMessage(res.message);
+    } else {
+      setError(res.message);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="forgot-heading"
+      className="max-w-md mx-auto bg-white border border-[#14402A]/15 rounded-2xl p-6 sm:p-8 shadow-sm"
+    >
+      <h1 id="forgot-heading" className="text-2xl sm:text-3xl font-bold mb-2">
+        Reset your password
+      </h1>
+      <p className="text-sm text-[#14402A]/80 mb-6">
+        Enter the email address linked to your account and we will send password reset instructions.
+      </p>
+
+      {message && (
+        <div
+          role="status"
+          className="mb-5 p-3.5 rounded-lg bg-[#F4F9F5] border border-[#2E7D4F]/40 text-sm text-[#14402A] flex items-start gap-2"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{message}</span>
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-300 text-sm text-red-900 flex items-start gap-2"
+        >
+          <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label htmlFor="reset-email" className="block text-sm font-semibold mb-1.5">
+            Email address
+          </label>
+          <input
+            id="reset-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="min-h-[44px] w-full px-5 py-2.5 rounded-lg bg-[#2E7D4F] text-white font-semibold hover:bg-[#14402A] transition-colors disabled:opacity-60"
+        >
+          {submitting ? 'Sending...' : 'Send reset link'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-sm text-center">
+        <a
+          href="/login"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('/login');
+          }}
+          className="font-semibold text-[#2E7D4F] underline underline-offset-4 hover:text-[#14402A]"
+        >
+          Back to sign in
+        </a>
+      </p>
+    </section>
+  );
+};

@@ -1,0 +1,384 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection health check endpoint (non-sensitive)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helper Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'kaitesiangel61@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrappedAdmin() ||
+        (userDocExists() && userRole() == 'admin')
+      );
+    }
+
+    function isModerator() {
+      return isVerified() && userDocExists() && userRole() == 'moderator';
+    }
+
+    function isModeratorOrAdmin() {
+      return isAdmin() || isModerator();
+    }
+
+    function isOptionalNullableString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (synced with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidUser(data) {
+      return data is map &&
+        data.keys().hasAll(['displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+        data.role in ['visitor', 'contributor', 'moderator', 'admin'] &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOrganization(data) {
+      return data is map &&
+        data.keys().hasAll(['name', 'website', 'verified', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'website', 'country', 'verified', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.website is string && data.website.size() >= 10 && data.website.size() <= 300 && data.website.matches('^https://.+') &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 100)) &&
+        data.verified is bool &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOrganizationPrivate(data) {
+      return data is map &&
+        data.keys().hasAll(['contactEmail', 'updatedAt']) &&
+        data.keys().hasOnly(['contactEmail', 'updatedAt']) &&
+        data.contactEmail is string && data.contactEmail.size() <= 254 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSourceMap(src) {
+      return src is map &&
+        src.keys().hasAll(['name', 'url', 'dateChecked']) &&
+        src.keys().hasOnly(['name', 'url', 'dateChecked']) &&
+        src.name is string && src.name.size() <= 150 &&
+        src.url is string && src.url.size() <= 500 && (src.url == '' || src.url.matches('^https://.+')) &&
+        src.dateChecked is string && src.dateChecked.size() <= 32 &&
+        (src.dateChecked == '' || src.dateChecked.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    function hasVerifiedSource(data) {
+      return ('source' in data) &&
+        isValidSourceMap(data.source) &&
+        data.source.name.size() >= 2 &&
+        data.source.dateChecked.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidOpportunity(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+          'eligibility', 'summary', 'officialLink', 'videoUrl',
+          'organizationName', 'organizationId', 'status', 'rejectionReason',
+          'submittedBy', 'reviewedBy', 'publishedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+          'eligibility', 'summary', 'officialLink', 'videoUrl',
+          'organizationName', 'organizationId', 'source', 'importedFrom',
+          'status', 'rejectionReason', 'submittedBy', 'reviewedBy',
+          'publishedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 150 &&
+        data.type in ['education', 'work', 'internships'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        data.country is string && data.country.size() >= 2 && data.country.size() <= 100 &&
+        data.isRemote is bool &&
+        data.deadline is timestamp &&
+        data.eligibility is string && data.eligibility.size() >= 10 && data.eligibility.size() <= 1000 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 400 &&
+        data.officialLink is string && data.officialLink.size() >= 10 && data.officialLink.size() <= 500 && data.officialLink.matches('^https://.+') &&
+        data.videoUrl is string && data.videoUrl.size() <= 300 && (data.videoUrl == '' || data.videoUrl.matches('^https://(www\\.|m\\.)?(youtube\\.com|youtube-nocookie\\.com|youtu\\.be)/.+')) &&
+        data.organizationName is string && data.organizationName.size() <= 120 &&
+        isOptionalNullableString(data.organizationId, 128) &&
+        (!('source' in data) || isValidSourceMap(data.source)) &&
+        (!('importedFrom' in data) || data.importedFrom in ['manual', 'csv', 'submission']) &&
+        data.status in ['pending', 'needs_changes', 'published', 'rejected', 'removed', 'expired'] &&
+        isOptionalNullableString(data.rejectionReason, 500) &&
+        isValidId(data.submittedBy) &&
+        isOptionalNullableString(data.reviewedBy, 128) &&
+        (data.publishedAt == null || data.publishedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedOpportunity(data) {
+      return data is map &&
+        data.keys().hasAll(['uid', 'opportunityId', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'opportunityId', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidId(data.opportunityId) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data is map &&
+        data.keys().hasAll(['actorId', 'action', 'targetId', 'reason', 'createdAt']) &&
+        data.keys().hasOnly([
+          'actorId', 'actorName', 'action', 'targetId', 'targetTitle',
+          'reason', 'fileName', 'rowCount', 'createdAt'
+        ]) &&
+        isValidId(data.actorId) &&
+        (!('actorName' in data) || (data.actorName is string && data.actorName.size() <= 100)) &&
+        data.action in [
+          'create', 'approve', 'request_changes', 'reject', 'remove', 'edit',
+          'expire', 'bulk_import', 'role_change', 'verify_org', 'create_org', 'edit_org'
+        ] &&
+        isValidId(data.targetId) &&
+        (!('targetTitle' in data) || (data.targetTitle is string && data.targetTitle.size() <= 200)) &&
+        data.reason is string && data.reason.size() <= 500 &&
+        (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 200)) &&
+        (!('rowCount' in data) || (data.rowCount is int && data.rowCount >= 0 && data.rowCount <= 5000)) &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // users/{userId}
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        (incoming().role == 'contributor' || (isBootstrappedAdmin() && incoming().role == 'admin')) &&
+        incoming().createdAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        ('updatedAt' in incoming()) &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt'])) ||
+          (isAdmin() &&
+            (incoming().role == existing().role || userId != request.auth.uid) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'updatedAt']))
+        );
+
+      allow delete: if isVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // organizations/{orgId}
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(orgId) &&
+        isValidOrganization(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(orgId) &&
+        isValidOrganization(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        ('updatedAt' in incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'website', 'country', 'verified', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(orgId);
+
+      // Staff-only organization contact details
+      match /private/{docId} {
+        allow get: if isModeratorOrAdmin() && isValidId(orgId) && docId == 'contact';
+        allow list: if isModeratorOrAdmin() && isValidId(orgId);
+
+        allow create, update: if isAdmin() &&
+          isValidId(orgId) &&
+          docId == 'contact' &&
+          isValidOrganizationPrivate(incoming()) &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/organizations/$(orgId));
+
+        allow delete: if isAdmin() && isValidId(orgId) && docId == 'contact';
+      }
+    }
+
+    // opportunities/{opportunityId}
+    match /opportunities/{opportunityId} {
+      allow get: if isValidId(opportunityId) && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().submittedBy == request.auth.uid) ||
+        isModeratorOrAdmin()
+      );
+
+      allow list: if existing().status == 'published' ||
+        (isSignedIn() && existing().submittedBy == request.auth.uid) ||
+        isModeratorOrAdmin();
+
+      allow create: if isValidId(opportunityId) &&
+        isValidOpportunity(incoming()) &&
+        incoming().submittedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().organizationId == null || incoming().organizationId == '' || exists(/databases/$(database)/documents/organizations/$(incoming().organizationId))) &&
+        (
+          // Contributor public submission (pending only)
+          (isVerified() &&
+            incoming().status == 'pending' &&
+            incoming().reviewedBy == null &&
+            incoming().rejectionReason == null &&
+            incoming().publishedAt == null &&
+            (!('importedFrom' in incoming()) || incoming().importedFrom == 'submission')) ||
+          // Moderator/Admin single-entry or CSV import
+          (isModeratorOrAdmin() &&
+            ('source' in incoming()) &&
+            ('importedFrom' in incoming()) &&
+            incoming().importedFrom in ['manual', 'csv'] &&
+            (
+              (incoming().status == 'pending' &&
+                incoming().reviewedBy == null &&
+                incoming().rejectionReason == null &&
+                incoming().publishedAt == null) ||
+              (incoming().status == 'published' &&
+                incoming().importedFrom == 'manual' &&
+                incoming().reviewedBy == request.auth.uid &&
+                incoming().rejectionReason == null &&
+                incoming().publishedAt == request.time &&
+                hasVerifiedSource(incoming()))
+            ))
+        );
+
+      allow update: if isModeratorOrAdmin() &&
+        isValidId(opportunityId) &&
+        isValidOpportunity(incoming()) &&
+        (existing().status in ['pending', 'needs_changes', 'published', 'expired'] || isAdmin()) &&
+        incoming().submittedBy == existing().submittedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().reviewedBy == request.auth.uid &&
+        (!('importedFrom' in existing()) || !('importedFrom' in incoming()) || incoming().importedFrom == existing().importedFrom) &&
+        (incoming().organizationId == null || incoming().organizationId == '' || exists(/databases/$(database)/documents/organizations/$(incoming().organizationId))) &&
+        (
+          (incoming().status == 'published' &&
+            incoming().publishedAt is timestamp &&
+            hasVerifiedSource(incoming()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+              'eligibility', 'summary', 'officialLink', 'videoUrl',
+              'organizationName', 'organizationId', 'source', 'importedFrom',
+              'status', 'rejectionReason', 'reviewedBy', 'publishedAt', 'updatedAt'
+            ])) ||
+          ((incoming().status == 'needs_changes' || incoming().status == 'rejected') &&
+            incoming().rejectionReason is string && incoming().rejectionReason.size() >= 3 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'rejectionReason', 'reviewedBy', 'source', 'updatedAt'
+            ])) ||
+          (incoming().status == 'removed' &&
+            incoming().rejectionReason is string && incoming().rejectionReason.size() >= 3 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'rejectionReason', 'reviewedBy', 'updatedAt'
+            ])) ||
+          (incoming().status in ['pending', 'expired'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+              'eligibility', 'summary', 'officialLink', 'videoUrl',
+              'organizationName', 'organizationId', 'source', 'importedFrom',
+              'status', 'rejectionReason', 'reviewedBy', 'publishedAt', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isVerified() &&
+        isValidId(opportunityId) &&
+        ((existing().submittedBy == request.auth.uid && existing().status == 'pending') || isAdmin());
+    }
+
+    // savedOpportunities/{savedId}
+    match /savedOpportunities/{savedId} {
+      allow get: if isSignedIn() && isValidId(savedId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(savedId) &&
+        isValidSavedOpportunity(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        savedId == (request.auth.uid + '_' + incoming().opportunityId) &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/opportunities/$(incoming().opportunityId));
+
+      allow update: if false;
+
+      allow delete: if isVerified() && isValidId(savedId) && existing().uid == request.auth.uid;
+    }
+
+    // auditLog/{logId}
+    match /auditLog/{logId} {
+      allow get: if isModeratorOrAdmin() && isValidId(logId);
+      allow list: if isModeratorOrAdmin();
+
+      allow create: if isModeratorOrAdmin() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,767 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import {
+  detectFeeWarnings,
+  FIELD_LIMITS,
+  hasVerifiedSourceFields,
+  isValidIsoCalendarDate,
+} from '../../lib/validation';
+import type { OpportunityType, Organization } from '../../types/models';
+import { useAdminAuth } from '../context/AdminAuthContext';
+import {
+  createSingleOpportunityAsStaff,
+  fetchAdminOrganizations,
+  type NewOrgInlineInput,
+} from '../lib/adminOpportunities';
+import { useAdminRouter } from '../lib/adminRouter';
+
+type OrgMode = 'existing' | 'new_directory' | 'custom_name';
+
+function getTodayIso(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export const SingleEntryPage: React.FC = () => {
+  const { firebaseUser, profile, isAdmin } = useAdminAuth();
+  const { navigate } = useAdminRouter();
+
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [orgsLoading, setOrgsLoading] = useState(true);
+
+  const [title, setTitle] = useState('');
+  const [orgMode, setOrgMode] = useState<OrgMode>('existing');
+  const [selectedOrgId, setSelectedOrgId] = useState('');
+  const [customOrgName, setCustomOrgName] = useState('');
+
+  const [newOrgName, setNewOrgName] = useState('');
+  const [newOrgWebsite, setNewOrgWebsite] = useState('');
+  const [newOrgCountry, setNewOrgCountry] = useState('');
+  const [newOrgEmail, setNewOrgEmail] = useState('');
+  const [newOrgVerified, setNewOrgVerified] = useState(false);
+
+  const [type, setType] = useState<OpportunityType>('education');
+  const [location, setLocation] = useState('');
+  const [country, setCountry] = useState('');
+  const [isRemote, setIsRemote] = useState(false);
+  const [deadlineDate, setDeadlineDate] = useState('');
+  const [eligibility, setEligibility] = useState('');
+  const [summary, setSummary] = useState('');
+  const [officialLink, setOfficialLink] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+
+  const [sourceName, setSourceName] = useState('');
+  const [sourceUrl, setSourceUrl] = useState('');
+  const [dateChecked, setDateChecked] = useState(() => getTodayIso());
+
+  const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false);
+  const [busyMode, setBusyMode] = useState<'draft' | 'publish' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setOrgsLoading(true);
+    fetchAdminOrganizations()
+      .then((list) => {
+        if (!active) return;
+        setOrganizations(list);
+        setOrgsLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setOrgsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const feeWarnings = useMemo(
+    () => detectFeeWarnings({ title, summary, eligibility }),
+    [title, summary, eligibility]
+  );
+
+  const isDeadlinePast = useMemo(() => {
+    if (!isValidIsoCalendarDate(deadlineDate)) return false;
+    return deadlineDate < getTodayIso();
+  }, [deadlineDate]);
+
+  useEffect(() => {
+    if (!isDeadlinePast) {
+      setAcknowledgeWarnings(false);
+    }
+  }, [isDeadlinePast]);
+
+  const selectedOrg = useMemo(
+    () => organizations.find((o) => o.id === selectedOrgId) ?? null,
+    [organizations, selectedOrgId]
+  );
+
+  const resetForm = () => {
+    setTitle('');
+    setOrgMode('existing');
+    setSelectedOrgId('');
+    setCustomOrgName('');
+    setNewOrgName('');
+    setNewOrgWebsite('');
+    setNewOrgCountry('');
+    setNewOrgEmail('');
+    setNewOrgVerified(false);
+    setType('education');
+    setLocation('');
+    setCountry('');
+    setIsRemote(false);
+    setDeadlineDate('');
+    setEligibility('');
+    setSummary('');
+    setOfficialLink('');
+    setVideoUrl('');
+    setSourceName('');
+    setSourceUrl('');
+    setDateChecked(getTodayIso());
+    setAcknowledgeWarnings(false);
+  };
+
+  const handleSubmit = async (mode: 'draft' | 'publish') => {
+    if (!firebaseUser) return;
+    setError(null);
+    setSuccessMessage(null);
+
+    if (mode === 'publish' && isDeadlinePast && !acknowledgeWarnings) {
+      setError(
+        'Please confirm the past-deadline warning below before publishing immediately.'
+      );
+      return;
+    }
+
+    let organizationId: string | null = null;
+    let organizationName = '';
+    let newOrganization: NewOrgInlineInput | null = null;
+
+    if (orgMode === 'existing') {
+      organizationId = selectedOrg ? selectedOrg.id : null;
+      organizationName = selectedOrg ? selectedOrg.name : '';
+    } else if (orgMode === 'custom_name') {
+      organizationName = customOrgName.trim();
+    } else if (orgMode === 'new_directory') {
+      newOrganization = {
+        name: newOrgName,
+        website: newOrgWebsite,
+        country: newOrgCountry,
+        contactEmail: newOrgEmail,
+        verified: newOrgVerified,
+      };
+      organizationName = newOrgName.trim();
+    }
+
+    const source = {
+      name: sourceName.trim(),
+      url: sourceUrl.trim(),
+      dateChecked: dateChecked.trim(),
+    };
+
+    if (mode === 'publish' && !hasVerifiedSourceFields(source)) {
+      setError(
+        'Publishing immediately requires Source name (at least 2 characters) and Date checked.'
+      );
+      return;
+    }
+
+    setBusyMode(mode);
+    try {
+      const staffName =
+        profile?.displayName ||
+        firebaseUser.displayName ||
+        firebaseUser.email?.split('@')[0] ||
+        'Staff';
+
+      const result = await createSingleOpportunityAsStaff({
+        input: {
+          title,
+          organizationId,
+          organizationName,
+          type,
+          location,
+          country,
+          isRemote,
+          deadlineDate,
+          eligibility,
+          summary,
+          officialLink,
+          videoUrl,
+          source,
+        },
+        mode,
+        staffUid: firebaseUser.uid,
+        staffName,
+        isAdmin,
+        newOrganization,
+      });
+
+      if (result.createdOrganizationId) {
+        const refreshed = await fetchAdminOrganizations();
+        setOrganizations(refreshed);
+      }
+
+      const savedTitle = title.trim();
+      resetForm();
+      setSuccessMessage(
+        mode === 'publish'
+          ? `"${savedTitle}" has been published and recorded in the audit log.`
+          : `"${savedTitle}" has been saved as a pending draft for review.`
+      );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not save this opportunity.');
+    } finally {
+      setBusyMode(null);
+    }
+  };
+
+  const summaryCount = summary.length;
+
+  return (
+    <div className="max-w-3xl space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold m-0">Add opportunity</h1>
+          <p className="text-sm text-[#14402A]/75 m-0 mt-1">
+            Create a single opportunity manually as a pending draft or publish immediately after checking the source.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/review')}
+          className="min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#14402A]/20 bg-white text-sm font-semibold text-[#14402A] hover:bg-[#F4F9F5] self-start sm:self-auto whitespace-nowrap"
+        >
+          Go to review queue
+        </button>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-red-50 border border-red-300 text-sm text-red-900 flex items-start gap-2.5"
+        >
+          <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {successMessage && (
+        <div
+          role="status"
+          className="p-4 rounded-xl bg-[#F4F9F5] border border-[#5FAE6E]/60 text-sm text-[#14402A] flex items-start gap-2.5"
+        >
+          <CheckCircle2 className="w-5 h-5 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      {/* Live Fee & Deadline Warnings */}
+      {feeWarnings.length > 0 && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-amber-50 border border-amber-400 text-sm text-amber-950 flex items-start gap-2.5"
+        >
+          <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <p className="font-bold m-0 mb-0.5">Fee mention detected</p>
+            <p className="m-0">
+              Text mentions: <strong>{feeWarnings.join(', ')}</strong>. Fee disclosures are permitted when stated by verified users or staff—confirm that any fee is clearly explained on the official source.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {isDeadlinePast && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-amber-50 border border-amber-400 text-sm text-amber-950 flex items-start gap-2.5"
+        >
+          <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <p className="font-bold m-0 mb-0.5">Deadline is in the past</p>
+            <p className="m-0">
+              The selected deadline (<strong>{deadlineDate}</strong>) has already passed. Double-check the official source before saving or publishing.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleSubmit('draft');
+        }}
+        className="bg-white border border-[#14402A]/15 rounded-xl p-5 sm:p-7 space-y-6"
+        noValidate
+      >
+        {/* Title & Type */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="sm:col-span-2">
+            <label htmlFor="single-title" className="block text-sm font-semibold mb-1.5">
+              Title <span className="text-red-700">*</span>
+            </label>
+            <input
+              id="single-title"
+              type="text"
+              required
+              maxLength={FIELD_LIMITS.OPP_TITLE_MAX}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Official program or role title"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="single-type" className="block text-sm font-semibold mb-1.5">
+              Type <span className="text-red-700">*</span>
+            </label>
+            <select
+              id="single-type"
+              value={type}
+              onChange={(e) => setType(e.target.value as OpportunityType)}
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            >
+              <option value="education">Education</option>
+              <option value="work">Work</option>
+              <option value="internships">Internships</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Organization selection */}
+        <fieldset className="space-y-3 pt-2 border-t border-[#14402A]/10">
+          <legend className="text-sm font-semibold text-[#14402A] px-0">Organization</legend>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setOrgMode('existing')}
+              aria-pressed={orgMode === 'existing'}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+                orgMode === 'existing'
+                  ? 'bg-[#14402A] text-white border-[#14402A]'
+                  : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+              }`}
+            >
+              Choose from list
+            </button>
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={() => setOrgMode('new_directory')}
+                aria-pressed={orgMode === 'new_directory'}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+                  orgMode === 'new_directory'
+                    ? 'bg-[#14402A] text-white border-[#14402A]'
+                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                }`}
+              >
+                Add new organization
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setOrgMode('custom_name')}
+                aria-pressed={orgMode === 'custom_name'}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+                  orgMode === 'custom_name'
+                    ? 'bg-[#14402A] text-white border-[#14402A]'
+                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                }`}
+              >
+                Enter organization name
+              </button>
+            )}
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setOrgMode('custom_name')}
+                aria-pressed={orgMode === 'custom_name'}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+                  orgMode === 'custom_name'
+                    ? 'bg-[#14402A] text-white border-[#14402A]'
+                    : 'bg-white text-[#14402A] border-[#14402A]/20 hover:bg-[#F4F9F5]'
+                }`}
+              >
+                Unlisted name only
+              </button>
+            )}
+          </div>
+
+          {orgMode === 'existing' && (
+            <div>
+              <label htmlFor="single-org-select" className="sr-only">
+                Select organization
+              </label>
+              <select
+                id="single-org-select"
+                disabled={orgsLoading}
+                value={selectedOrgId}
+                onChange={(e) => setSelectedOrgId(e.target.value)}
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              >
+                <option value="">
+                  {orgsLoading ? 'Loading organizations...' : '— None / Select organization —'}
+                </option>
+                {organizations.map((org) => (
+                  <option key={org.id} value={org.id}>
+                    {org.name}
+                    {org.verified ? ' (Verified)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {orgMode === 'custom_name' && (
+            <div className="space-y-2">
+              <label htmlFor="single-org-custom" className="sr-only">
+                Organization name
+              </label>
+              <input
+                id="single-org-custom"
+                type="text"
+                maxLength={FIELD_LIMITS.OPP_ORG_NAME_MAX}
+                value={customOrgName}
+                onChange={(e) => setCustomOrgName(e.target.value)}
+                placeholder="Issuing organization name"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              />
+              {!isAdmin && (
+                <p className="text-xs text-[#14402A]/75 flex items-center gap-1.5 m-0">
+                  <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Only administrators can add verified records to the Organizations directory.
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {orgMode === 'new_directory' && isAdmin && (
+            <div className="p-4 rounded-xl bg-[#F4F9F5] border border-[#14402A]/12 space-y-3">
+              <p className="text-xs font-semibold text-[#14402A] m-0">
+                New directory organization (created and linked on save)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="new-org-name" className="block text-xs font-semibold mb-1">
+                    Organization name <span className="text-red-700">*</span>
+                  </label>
+                  <input
+                    id="new-org-name"
+                    type="text"
+                    maxLength={FIELD_LIMITS.ORG_NAME_MAX}
+                    value={newOrgName}
+                    onChange={(e) => setNewOrgName(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-org-website" className="block text-xs font-semibold mb-1">
+                    Website (https://) <span className="text-red-700">*</span>
+                  </label>
+                  <input
+                    id="new-org-website"
+                    type="url"
+                    maxLength={FIELD_LIMITS.ORG_WEBSITE_MAX}
+                    value={newOrgWebsite}
+                    onChange={(e) => setNewOrgWebsite(e.target.value)}
+                    placeholder="https://example.org"
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-org-country" className="block text-xs font-semibold mb-1">
+                    Country
+                  </label>
+                  <input
+                    id="new-org-country"
+                    type="text"
+                    maxLength={FIELD_LIMITS.ORG_COUNTRY_MAX}
+                    value={newOrgCountry}
+                    onChange={(e) => setNewOrgCountry(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-org-email" className="block text-xs font-semibold mb-1">
+                    Staff-only contact email
+                  </label>
+                  <input
+                    id="new-org-email"
+                    type="email"
+                    maxLength={FIELD_LIMITS.ORG_CONTACT_EMAIL_MAX}
+                    value={newOrgEmail}
+                    onChange={(e) => setNewOrgEmail(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-[#14402A]/25 bg-white text-sm"
+                  />
+                </div>
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={newOrgVerified}
+                  onChange={(e) => setNewOrgVerified(e.target.checked)}
+                  className="w-4 h-4 accent-[#2E7D4F]"
+                />
+                <span>Mark organization as verified</span>
+              </label>
+            </div>
+          )}
+        </fieldset>
+
+        {/* Location, Country, Remote, Deadline */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-[#14402A]/10">
+          <div>
+            <label htmlFor="single-location" className="block text-sm font-semibold mb-1.5">
+              Location <span className="text-red-700">*</span>
+            </label>
+            <input
+              id="single-location"
+              type="text"
+              required
+              maxLength={FIELD_LIMITS.OPP_LOCATION_MAX}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="City or Global"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="single-country" className="block text-sm font-semibold mb-1.5">
+              Country <span className="text-red-700">*</span>
+            </label>
+            <input
+              id="single-country"
+              type="text"
+              required
+              maxLength={FIELD_LIMITS.OPP_COUNTRY_MAX}
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+              placeholder="Country or Global"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+
+          <div>
+            <span className="block text-sm font-semibold mb-1.5">
+              Remote <span className="text-red-700">*</span>
+            </span>
+            <div className="inline-flex w-full p-1 rounded-lg border border-[#14402A]/20 bg-[#F4F9F5]">
+              <button
+                type="button"
+                aria-pressed={!isRemote}
+                onClick={() => setIsRemote(false)}
+                className={`flex-1 min-h-[34px] rounded-md text-sm font-semibold transition-colors ${
+                  !isRemote ? 'bg-[#14402A] text-white' : 'text-[#14402A]/80'
+                }`}
+              >
+                No
+              </button>
+              <button
+                type="button"
+                aria-pressed={isRemote}
+                onClick={() => setIsRemote(true)}
+                className={`flex-1 min-h-[34px] rounded-md text-sm font-semibold transition-colors ${
+                  isRemote ? 'bg-[#2E7D4F] text-white' : 'text-[#14402A]/80'
+                }`}
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="single-deadline" className="block text-sm font-semibold mb-1.5">
+              Deadline <span className="text-red-700">*</span>
+            </label>
+            <input
+              id="single-deadline"
+              type="date"
+              required
+              value={deadlineDate}
+              onChange={(e) => setDeadlineDate(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] tabular-nums"
+            />
+          </div>
+        </div>
+
+        {/* Summary & Eligibility */}
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="single-summary" className="block text-sm font-semibold">
+                Summary (max {FIELD_LIMITS.OPP_SUMMARY_MAX} characters){' '}
+                <span className="text-red-700">*</span>
+              </label>
+              <span
+                className={`text-xs font-semibold tabular-nums ${
+                  summaryCount > FIELD_LIMITS.OPP_SUMMARY_MAX
+                    ? 'text-red-800'
+                    : 'text-[#14402A]/70'
+                }`}
+              >
+                {summaryCount} / {FIELD_LIMITS.OPP_SUMMARY_MAX}
+              </span>
+            </div>
+            <textarea
+              id="single-summary"
+              required
+              rows={3}
+              maxLength={FIELD_LIMITS.OPP_SUMMARY_MAX}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Concise description of the opportunity and who should apply."
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="single-eligibility" className="block text-sm font-semibold mb-1.5">
+              Eligibility <span className="text-red-700">*</span>
+            </label>
+            <textarea
+              id="single-eligibility"
+              required
+              rows={3}
+              maxLength={FIELD_LIMITS.OPP_ELIGIBILITY_MAX}
+              value={eligibility}
+              onChange={(e) => setEligibility(e.target.value)}
+              placeholder="Required qualifications, residency, or experience."
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+        </div>
+
+        {/* Links */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="single-official-link" className="block text-sm font-semibold mb-1.5">
+              Official link (https://) <span className="text-red-700">*</span>
+            </label>
+            <input
+              id="single-official-link"
+              type="url"
+              required
+              maxLength={FIELD_LIMITS.OPP_LINK_MAX}
+              value={officialLink}
+              onChange={(e) => setOfficialLink(e.target.value)}
+              placeholder="https://official-site.example/opportunity"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="single-video-url" className="block text-sm font-semibold mb-1.5">
+              Video URL (optional, YouTube)
+            </label>
+            <input
+              id="single-video-url"
+              type="url"
+              maxLength={FIELD_LIMITS.OPP_VIDEO_MAX}
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+            />
+          </div>
+        </div>
+
+        {/* Source verification */}
+        <fieldset className="pt-3 border-t border-[#14402A]/10 space-y-3">
+          <legend className="text-sm font-bold text-[#14402A]">
+            Source verification (required for Publish now)
+          </legend>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="single-source-name" className="block text-sm font-semibold mb-1.5">
+                Source name
+              </label>
+              <input
+                id="single-source-name"
+                type="text"
+                maxLength={FIELD_LIMITS.SOURCE_NAME_MAX}
+                value={sourceName}
+                onChange={(e) => setSourceName(e.target.value)}
+                placeholder="Official portal or bulletin"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="single-source-url" className="block text-sm font-semibold mb-1.5">
+                Source URL (https://)
+              </label>
+              <input
+                id="single-source-url"
+                type="url"
+                maxLength={FIELD_LIMITS.SOURCE_URL_MAX}
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                placeholder="https://..."
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="single-date-checked" className="block text-sm font-semibold mb-1.5">
+                Date checked
+              </label>
+              <input
+                id="single-date-checked"
+                type="date"
+                value={dateChecked}
+                onChange={(e) => setDateChecked(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] tabular-nums"
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        {isDeadlinePast && (
+          <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-950 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={acknowledgeWarnings}
+              onChange={(e) => setAcknowledgeWarnings(e.target.checked)}
+              className="w-5 h-5 accent-[#2E7D4F] mt-0.5 shrink-0"
+            />
+            <span>
+              I confirm this past deadline is intentional and verified against the official source.
+            </span>
+          </label>
+        )}
+
+        {/* Action Buttons */}
+        <div className="pt-2 flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={busyMode !== null}
+            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[#14402A]/25 bg-white text-[#14402A] text-sm font-semibold hover:bg-[#F4F9F5] disabled:opacity-60 whitespace-nowrap"
+          >
+            {busyMode === 'draft' ? 'Saving draft...' : 'Save as draft'}
+          </button>
+
+          <button
+            type="button"
+            disabled={busyMode !== null}
+            onClick={() => void handleSubmit('publish')}
+            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] disabled:opacity-60 whitespace-nowrap"
+          >
+            {busyMode === 'publish' ? 'Publishing...' : 'Publish now'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};

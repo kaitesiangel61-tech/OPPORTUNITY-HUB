@@ -1,0 +1,393 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and role assignment stored under users/{uid}.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User display name shown in account and moderation views."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "User email address stored privately for admin role lookup."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["visitor", "contributor", "moderator", "admin"],
+          "description": "Access control role; defaults to contributor after sign-up."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was last updated."
+        }
+      },
+      "required": ["displayName", "role", "createdAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Issuing institution or employer that can be marked verified by an admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Official organization name."
+        },
+        "website": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https://.+",
+          "description": "Official organization HTTPS URL."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Country or Global headquarters."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Whether an admin has verified this organization."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when organization record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when organization record was last updated."
+        }
+      },
+      "required": ["name", "website", "verified", "createdAt"]
+    },
+    "OrganizationPrivateContact": {
+      "title": "OrganizationPrivateContact",
+      "description": "Staff-only organization contact email stored under organizations/{organizationId}/private/contact.",
+      "type": "object",
+      "properties": {
+        "contactEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254,
+          "description": "Internal organization contact email visible only to moderators and admins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private contact details were last updated."
+        }
+      },
+      "required": ["contactEmail", "updatedAt"]
+    },
+    "OpportunitySource": {
+      "title": "OpportunitySource",
+      "description": "Verification provenance recorded on each opportunity listing.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 150,
+          "description": "Name of the official or verified source checked by staff."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "pattern": "^(|https://.+)$",
+          "description": "Optional HTTPS URL of the verification source."
+        },
+        "dateChecked": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$",
+          "description": "ISO calendar date (YYYY-MM-DD) when the listing was verified."
+        }
+      },
+      "required": ["name", "url", "dateChecked"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Public or pending education, work, or internship opportunity listing.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150,
+          "description": "Listing title."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["education", "work", "internships"],
+          "description": "Opportunity category."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "City or region (e.g., Kampala, Global)."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Country or Global."
+        },
+        "isRemote": {
+          "type": "boolean",
+          "description": "Whether the opportunity supports remote participation."
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Application deadline stored as a Firestore Timestamp."
+        },
+        "eligibility": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Eligibility requirements."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Concise listing summary (max 400 characters)."
+        },
+        "officialLink": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^https://.+",
+          "description": "Official application or announcement URL starting with https://."
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "pattern": "^(|https://(www\\.|m\\.)?(youtube\\.com|youtube-nocookie\\.com|youtu\\.be)/.+)$",
+          "description": "Optional YouTube explainer video link."
+        },
+        "organizationName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional issuing organization name."
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Optional linked organization document ID."
+        },
+        "source": {
+          "type": "object",
+          "$ref": "#/entities/OpportunitySource",
+          "description": "Source verification metadata map (name, url, dateChecked)."
+        },
+        "importedFrom": {
+          "type": "string",
+          "enum": ["manual", "csv", "submission"],
+          "description": "Origin channel for this listing."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "needs_changes", "published", "rejected", "removed", "expired"],
+          "description": "Moderation and publication lifecycle state."
+        },
+        "rejectionReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Reason provided by moderator when requesting changes, rejecting, or removing."
+        },
+        "submittedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified user or staff member who submitted or created the listing."
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "UID of the moderator or admin who last reviewed the listing."
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the listing was approved and published."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the listing was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the listing was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "type",
+        "location",
+        "country",
+        "isRemote",
+        "deadline",
+        "eligibility",
+        "summary",
+        "officialLink",
+        "status",
+        "submittedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedOpportunity": {
+      "title": "SavedOpportunity",
+      "description": "Bookmark linking a user to a saved opportunity under savedOpportunities/{uid}_{opportunityId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner user UID."
+        },
+        "opportunityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced opportunity document ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        }
+      },
+      "required": ["uid", "opportunityId", "createdAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable moderation and admin action record under auditLog/{id}.",
+      "type": "object",
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the moderator or admin performing the action."
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Display name snapshot of the actor for searchability."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "approve",
+            "request_changes",
+            "reject",
+            "remove",
+            "edit",
+            "expire",
+            "bulk_import",
+            "role_change",
+            "verify_org",
+            "create_org",
+            "edit_org"
+          ],
+          "description": "Action type performed."
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the opportunity, user, organization, or import batch affected."
+        },
+        "targetTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional human-readable target label."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional or required moderation justification."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional CSV filename recorded for bulk_import actions."
+        },
+        "rowCount": {
+          "type": "integer",
+          "description": "Optional imported row count recorded for bulk_import actions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the audit entry was created."
+        }
+      },
+      "required": ["actorId", "action", "targetId", "reason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and RBAC roles. Readable only by owner or admin; users cannot change their own role."
+    },
+    "/organizations/{organizationId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organizations directory (name, website, country, verified). Publicly readable; writable by admins only."
+    },
+    "/organizations/{organizationId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/OrganizationPrivateContact" },
+      "description": "Staff-only organization contact email. Readable by moderators and admins; writable by admins only."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Opportunity listings with source provenance and origin tracking. Published items public; submitters can read own and withdraw pending; moderators/admins manage full queue."
+    },
+    "/savedOpportunities/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedOpportunity" },
+      "description": "Saved opportunity bookmarks scoped by composite ID {uid}_{opportunityId}."
+    },
+    "/auditLog/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable append-only audit trail created by moderators and admins."
+    }
+  }
+}

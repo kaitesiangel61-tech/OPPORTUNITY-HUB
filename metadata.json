@@ -1,0 +1,6 @@
+{
+  "name": "Opportunity Hub",
+  "description": "Discover verified education, work, and internship opportunities with short video explainers and official source links.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
