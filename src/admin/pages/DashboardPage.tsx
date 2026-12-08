@@ -1,41 +1,71 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, CalendarClock } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, ArrowRight, CalendarClock, CheckCircle2, Database } from 'lucide-react';
 import { formatDeadline, formatOpportunityType } from '../../lib/opportunities';
 import type { Opportunity } from '../../types/models';
+import { useAdminAuth } from '../context/AdminAuthContext';
 import {
   computeDashboardCounts,
   fetchAllOpportunitiesForStaff,
   getExpiringWithinDays,
 } from '../lib/adminOpportunities';
 import { useAdminRouter } from '../lib/adminRouter';
+import { seedPresentationSampleRecords } from '../lib/sampleRecords';
 
 export const DashboardPage: React.FC = () => {
+  const { firebaseUser, profile, isAdmin } = useAdminAuth();
   const { navigate, hrefFor } = useAdminRouter();
   const [items, setItems] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
+  const [seedFeedback, setSeedFeedback] = useState<string | null>(null);
+  const [seedError, setSeedError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
+  const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
+    try {
+      const list = await fetchAllOpportunitiesForStaff();
+      setItems(list);
+    } catch {
+      setError('Unable to load dashboard metrics right now.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    fetchAllOpportunitiesForStaff()
-      .then((list) => {
-        if (!active) return;
-        setItems(list);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setError('Unable to load dashboard metrics right now.');
-        setLoading(false);
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  const handleLoadSampleRecords = async () => {
+    if (!firebaseUser || !isAdmin || seeding) return;
+    setSeeding(true);
+    setSeedFeedback(null);
+    setSeedError(null);
+
+    try {
+      const result = await seedPresentationSampleRecords({
+        adminUid: firebaseUser.uid,
+        adminName: profile?.displayName || firebaseUser.email || 'Admin',
       });
 
-    return () => {
-      active = false;
-    };
-  }, []);
+      if (result.createdOrgs === 0 && result.createdOpps === 0) {
+        setSeedFeedback(
+          'All presentation sample organizations and opportunities are already loaded in Firestore.'
+        );
+      } else {
+        setSeedFeedback(
+          `Loaded ${result.createdOrgs} verified organization(s) and ${result.createdOpps} sample opportunity record(s) (including upcoming 14-day deadlines and pending review items).`
+        );
+      }
+      await loadDashboard();
+    } catch {
+      setSeedError('Could not load sample records. Please check your admin connection and try again.');
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const counts = useMemo(() => computeDashboardCounts(items), [items]);
   const expiringSoon = useMemo(() => getExpiringWithinDays(items, 14), [items]);
@@ -107,6 +137,59 @@ export const DashboardPage: React.FC = () => {
           </div>
         ))}
       </section>
+
+      {/* Presentation Sample Data Loader (Admin only) */}
+      {isAdmin && (
+        <section
+          aria-labelledby="sample-records-heading"
+          className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-xl p-5 space-y-3"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#E8F3EC] border border-[#2E7D4F]/20 flex items-center justify-center shrink-0">
+                <Database className="w-5 h-5 text-[#2E7D4F]" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="sample-records-heading" className="text-base font-bold m-0 text-[#3B2818]">
+                  Presentation Sample Records
+                </h2>
+                <p className="text-sm text-[#5C4028] m-0 mt-1">
+                  Populate 5 verified organizations and 10 sample opportunities (8 published across Education, Work, and Internships plus 2 pending items for the Review Queue).
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLoadSampleRecords}
+              disabled={seeding}
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] disabled:opacity-60 whitespace-nowrap shrink-0"
+            >
+              {seeding ? 'Loading sample records...' : 'Load sample records'}
+            </button>
+          </div>
+
+          {seedFeedback && (
+            <div
+              role="status"
+              className="p-3 rounded-lg bg-[#E8F3EC] border border-[#2E7D4F]/25 text-sm text-[#14402A] flex items-start gap-2"
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#2E7D4F] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{seedFeedback}</span>
+            </div>
+          )}
+
+          {seedError && (
+            <div
+              role="alert"
+              className="p-3 rounded-lg bg-red-50 border border-red-300 text-sm text-red-900 flex items-start gap-2"
+            >
+              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{seedError}</span>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Deadlines Within 14 Days */}
       <section

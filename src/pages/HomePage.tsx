@@ -376,7 +376,7 @@ export const HomePage: React.FC = () => {
           <h2 className="text-xl font-bold mb-2 text-[#3B2818]">No matching opportunities found</h2>
           <p className="text-sm text-[#5C4028] max-w-md mx-auto mb-4">
             {opportunities.length === 0
-              ? 'No active opportunities are published yet. Verified contributors can submit listings, or you can run the seed script to add sample listings.'
+              ? 'No active opportunities are published yet. Verified contributors can submit listings, or an administrator can load presentation sample records from the Admin Console Dashboard.'
               : 'Try clearing your search terms, adjusting filters, switching view modes, or checking "Show expired".'}
           </p>
           {(searchTerm ||
