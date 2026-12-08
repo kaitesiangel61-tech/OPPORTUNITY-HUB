@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   fetchOrganizationsMap,
   fetchPublishedOpportunities,
+  resolveRemoteMode,
   subscribeSavedOpportunityIds,
   toggleSavedOpportunity,
 } from '../lib/opportunities';
@@ -85,7 +86,11 @@ export const HomePage: React.FC = () => {
         item.summary,
         item.eligibility,
         item.organizationName,
-        item.isRemote ? 'remote' : '',
+        resolveRemoteMode(item) === 'both'
+          ? 'both hybrid remote on-site onsite'
+          : resolveRemoteMode(item) === 'remote'
+          ? 'remote'
+          : 'on-site onsite',
       ]
         .join(' ')
         .toLowerCase();

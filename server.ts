@@ -190,6 +190,14 @@ async function createServer() {
       }
 
       if (
+        body.remoteMode !== undefined &&
+        !['onsite', 'remote', 'both'].includes(String(body.remoteMode))
+      ) {
+        res.status(400).json({ ok: false, error: 'Invalid remote participation option.' });
+        return;
+      }
+
+      if (
         location.length < FIELD_LIMITS.OPP_LOCATION_MIN ||
         location.length > FIELD_LIMITS.OPP_LOCATION_MAX ||
         country.length < FIELD_LIMITS.OPP_COUNTRY_MIN ||

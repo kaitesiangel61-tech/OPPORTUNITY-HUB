@@ -7,7 +7,11 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
-import { mapOpportunityDoc } from '../../lib/opportunities';
+import {
+  mapOpportunityDoc,
+  remoteModeToIsRemote,
+  resolveRemoteMode,
+} from '../../lib/opportunities';
 import {
   FIELD_LIMITS,
   hasVerifiedSourceFields,
@@ -20,6 +24,7 @@ import type {
   OpportunitySource,
   OpportunityType,
   Organization,
+  RemoteParticipationMode,
 } from '../../types/models';
 
 export interface DashboardCounts {
@@ -136,6 +141,7 @@ export interface SingleOpportunityInput {
   location: string;
   country: string;
   isRemote: boolean;
+  remoteMode: RemoteParticipationMode;
   deadlineDate: string;
   eligibility: string;
   summary: string;
@@ -320,12 +326,15 @@ export async function createSingleOpportunityAsStaff(params: {
 
   const batch = writeBatch(db);
 
+  const resolvedRemoteMode = resolveRemoteMode(input);
+
   batch.set(oppRef, {
     title: cleanTitle,
     type: input.type,
     location: input.location.trim(),
     country: input.country.trim(),
-    isRemote: input.isRemote,
+    isRemote: remoteModeToIsRemote(resolvedRemoteMode),
+    remoteMode: resolvedRemoteMode,
     deadline: Timestamp.fromDate(deadlineObj),
     eligibility: input.eligibility.trim(),
     summary: input.summary.trim(),
@@ -499,6 +508,7 @@ export interface StaffOpportunityEditInput {
   location: string;
   country: string;
   isRemote: boolean;
+  remoteMode: RemoteParticipationMode;
   deadlineDate: string;
   eligibility: string;
   summary: string;
@@ -527,6 +537,7 @@ export async function editOpportunityAsStaff(params: {
   const oppPath = `opportunities/${opportunity.id}`;
   const deadlineObj = new Date(`${edits.deadlineDate}T23:59:59`);
   const cleanTitle = edits.title.trim();
+  const resolvedRemoteMode = resolveRemoteMode(edits);
   const cleanSource: OpportunitySource = {
     name: edits.source.name.trim(),
     url: edits.source.url.trim(),
@@ -540,7 +551,8 @@ export async function editOpportunityAsStaff(params: {
     type: edits.type,
     location: edits.location.trim(),
     country: edits.country.trim(),
-    isRemote: edits.isRemote,
+    isRemote: remoteModeToIsRemote(resolvedRemoteMode),
+    remoteMode: resolvedRemoteMode,
     deadline: Timestamp.fromDate(deadlineObj),
     eligibility: edits.eligibility.trim(),
     summary: edits.summary.trim(),

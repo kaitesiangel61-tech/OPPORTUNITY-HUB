@@ -11,9 +11,15 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
-import { mapOpportunityDoc } from './opportunities';
+import { mapOpportunityDoc, remoteModeToIsRemote, resolveRemoteMode } from './opportunities';
 import { FIELD_LIMITS } from './validation';
-import type { AuditLogEntry, Opportunity, OpportunityStatus, OpportunityType } from '../types/models';
+import type {
+  AuditLogEntry,
+  Opportunity,
+  OpportunityStatus,
+  OpportunityType,
+  RemoteParticipationMode,
+} from '../types/models';
 
 export async function fetchModerationOpportunities(
   statusFilter: OpportunityStatus | 'all_queue'
@@ -181,6 +187,7 @@ export interface ModeratorEditInput {
   location: string;
   country: string;
   isRemote: boolean;
+  remoteMode: RemoteParticipationMode;
   deadlineDate: string;
   eligibility: string;
   summary: string;
@@ -197,6 +204,7 @@ export async function editOpportunityAsModerator(
 ): Promise<void> {
   const oppPath = `opportunities/${opportunity.id}`;
   const deadlineObj = new Date(`${edits.deadlineDate}T23:59:59`);
+  const remoteMode = resolveRemoteMode(edits);
   const batch = writeBatch(db);
 
   batch.update(doc(db, 'opportunities', opportunity.id), {
@@ -204,7 +212,8 @@ export async function editOpportunityAsModerator(
     type: edits.type,
     location: edits.location.trim(),
     country: edits.country.trim(),
-    isRemote: edits.isRemote,
+    isRemote: remoteModeToIsRemote(remoteMode),
+    remoteMode,
     deadline: Timestamp.fromDate(deadlineObj),
     eligibility: edits.eligibility.trim(),
     summary: edits.summary.trim(),

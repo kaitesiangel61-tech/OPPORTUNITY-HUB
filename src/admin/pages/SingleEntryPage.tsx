@@ -1,12 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { remoteModeToIsRemote } from '../../lib/opportunities';
 import {
   detectFeeWarnings,
   FIELD_LIMITS,
   hasVerifiedSourceFields,
   isValidIsoCalendarDate,
 } from '../../lib/validation';
-import type { OpportunityType, Organization } from '../../types/models';
+import type {
+  OpportunityType,
+  Organization,
+  RemoteParticipationMode,
+} from '../../types/models';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import {
   createSingleOpportunityAsStaff,
@@ -46,7 +51,7 @@ export const SingleEntryPage: React.FC = () => {
   const [type, setType] = useState<OpportunityType>('education');
   const [location, setLocation] = useState('');
   const [country, setCountry] = useState('');
-  const [isRemote, setIsRemote] = useState(false);
+  const [remoteMode, setRemoteMode] = useState<RemoteParticipationMode>('onsite');
   const [deadlineDate, setDeadlineDate] = useState('');
   const [eligibility, setEligibility] = useState('');
   const [summary, setSummary] = useState('');
@@ -114,7 +119,7 @@ export const SingleEntryPage: React.FC = () => {
     setType('education');
     setLocation('');
     setCountry('');
-    setIsRemote(false);
+    setRemoteMode('onsite');
     setDeadlineDate('');
     setEligibility('');
     setSummary('');
@@ -187,7 +192,8 @@ export const SingleEntryPage: React.FC = () => {
           type,
           location,
           country,
-          isRemote,
+          isRemote: remoteModeToIsRemote(remoteMode),
+          remoteMode,
           deadlineDate,
           eligibility,
           summary,
@@ -552,35 +558,43 @@ export const SingleEntryPage: React.FC = () => {
             />
           </div>
 
-          <div>
+          <div className="lg:col-span-2">
             <span className="block text-sm font-semibold mb-1.5">
-              Remote <span className="text-red-700">*</span>
+              Remote participation <span className="text-red-700">*</span>
             </span>
-            <div className="inline-flex w-full p-1 rounded-lg border border-[#14402A]/20 bg-[#F4F9F5]">
-              <button
-                type="button"
-                aria-pressed={!isRemote}
-                onClick={() => setIsRemote(false)}
-                className={`flex-1 min-h-[34px] rounded-md text-sm font-semibold transition-colors ${
-                  !isRemote ? 'bg-[#14402A] text-white' : 'text-[#14402A]/80'
-                }`}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                aria-pressed={isRemote}
-                onClick={() => setIsRemote(true)}
-                className={`flex-1 min-h-[34px] rounded-md text-sm font-semibold transition-colors ${
-                  isRemote ? 'bg-[#2E7D4F] text-white' : 'text-[#14402A]/80'
-                }`}
-              >
-                Yes
-              </button>
+            <div
+              role="group"
+              aria-label="Remote participation"
+              className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border border-[#14402A]/20 bg-[#F4F9F5]"
+            >
+              {(
+                [
+                  { value: 'onsite', label: 'On-site' },
+                  { value: 'remote', label: 'Remote' },
+                  { value: 'both', label: 'Both' },
+                ] as const
+              ).map((opt) => {
+                const active = remoteMode === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setRemoteMode(opt.value)}
+                    className={`min-h-[34px] px-2 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#2E7D4F] text-white'
+                        : 'text-[#14402A]/85 hover:bg-white/70'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="single-deadline" className="block text-sm font-semibold mb-1.5">
               Deadline <span className="text-red-700">*</span>
             </label>

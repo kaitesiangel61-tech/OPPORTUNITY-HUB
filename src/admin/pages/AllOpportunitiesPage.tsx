@@ -14,6 +14,8 @@ import {
   formatDeadline,
   formatOpportunityType,
   isDeadlineExpired,
+  remoteModeToIsRemote,
+  resolveRemoteMode,
 } from '../../lib/opportunities';
 import { detectFeeWarnings, FIELD_LIMITS, isValidHttpsUrl } from '../../lib/validation';
 import type {
@@ -142,6 +144,7 @@ export const AllOpportunitiesPage: React.FC = () => {
       location: opp.location,
       country: opp.country,
       isRemote: opp.isRemote,
+      remoteMode: resolveRemoteMode(opp),
       deadlineDate: timestampToIsoDate(opp.deadline),
       eligibility: opp.eligibility,
       summary: opp.summary,
@@ -708,15 +711,47 @@ export const AllOpportunitiesPage: React.FC = () => {
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
-            <input
-              type="checkbox"
-              checked={editForm.isRemote}
-              onChange={(e) => setEditForm({ ...editForm, isRemote: e.target.checked })}
-              className="w-4 h-4 accent-[#2E7D4F]"
-            />
-            <span>Remote friendly</span>
-          </label>
+          <div>
+            <span className="block text-xs font-semibold mb-1.5">
+              Remote participation *
+            </span>
+            <div
+              role="group"
+              aria-label="Remote participation"
+              className="grid grid-cols-3 gap-1.5 max-w-md p-1 rounded-lg border border-[#14402A]/20 bg-[#F4F9F5]"
+            >
+              {(
+                [
+                  { value: 'onsite', label: 'On-site' },
+                  { value: 'remote', label: 'Remote' },
+                  { value: 'both', label: 'Both' },
+                ] as const
+              ).map((opt) => {
+                const active = editForm.remoteMode === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      setEditForm({
+                        ...editForm,
+                        remoteMode: opt.value,
+                        isRemote: remoteModeToIsRemote(opt.value),
+                      })
+                    }
+                    className={`min-h-[38px] px-3 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#2E7D4F] text-white'
+                        : 'text-[#14402A]/85 hover:bg-white/70'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

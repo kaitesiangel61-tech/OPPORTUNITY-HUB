@@ -192,6 +192,26 @@ describe('Opportunity Hub & Admin Firestore Security Rules', () => {
     await assertSucceeds(
       setDoc(doc(contrib1Db, 'opportunities', 'opp-new'), buildPendingOpportunity('contrib-1'))
     );
+
+    await assertSucceeds(
+      setDoc(
+        doc(contrib1Db, 'opportunities', 'opp-both'),
+        buildPendingOpportunity('contrib-1', {
+          isRemote: true,
+          remoteMode: 'both',
+        })
+      )
+    );
+
+    await assertFails(
+      setDoc(
+        doc(contrib1Db, 'opportunities', 'opp-bad-mode'),
+        buildPendingOpportunity('contrib-1', {
+          isRemote: false,
+          remoteMode: 'both',
+        })
+      )
+    );
   });
 
   it('denies unverified users, contributor publish attempts, http links, >400 char summaries, and ID spoofing', async () => {

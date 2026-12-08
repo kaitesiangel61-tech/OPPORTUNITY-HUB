@@ -2,7 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { validateOpportunityOnServer } from '../lib/api';
-import { createOpportunitySubmission, fetchOrganizationsMap } from '../lib/opportunities';
+import {
+  createOpportunitySubmission,
+  fetchOrganizationsMap,
+  remoteModeToIsRemote,
+} from '../lib/opportunities';
 import { useRouter } from '../lib/router';
 import {
   detectFeeWarnings,
@@ -10,7 +14,11 @@ import {
   isValidHttpsUrl,
   PATTERNS,
 } from '../lib/validation';
-import type { OpportunityType, Organization } from '../types/models';
+import type {
+  OpportunityType,
+  Organization,
+  RemoteParticipationMode,
+} from '../types/models';
 
 export const SubmitPage: React.FC = () => {
   const { firebaseUser } = useAuth();
@@ -22,7 +30,7 @@ export const SubmitPage: React.FC = () => {
   const [type, setType] = useState<OpportunityType>('education');
   const [location, setLocation] = useState('');
   const [country, setCountry] = useState('');
-  const [isRemote, setIsRemote] = useState(false);
+  const [remoteMode, setRemoteMode] = useState<RemoteParticipationMode>('onsite');
   const [deadlineDate, setDeadlineDate] = useState('');
   const [eligibility, setEligibility] = useState('');
   const [summary, setSummary] = useState('');
@@ -138,7 +146,8 @@ export const SubmitPage: React.FC = () => {
         type,
         location: cleanLocation,
         country: cleanCountry,
-        isRemote,
+        isRemote: remoteModeToIsRemote(remoteMode),
+        remoteMode,
         deadlineDate,
         eligibility: cleanEligibility,
         summary: cleanSummary,
@@ -193,7 +202,7 @@ export const SubmitPage: React.FC = () => {
               setTitle('');
               setLocation('');
               setCountry('');
-              setIsRemote(false);
+              setRemoteMode('onsite');
               setDeadlineDate('');
               setEligibility('');
               setSummary('');
@@ -329,29 +338,37 @@ export const SubmitPage: React.FC = () => {
           </div>
         </div>
 
-        <fieldset className="space-y-1.5">
+        <fieldset className="space-y-2">
           <legend className="text-sm font-semibold">Remote participation *</legend>
-          <div className="flex items-center gap-6">
-            <label className="min-h-[44px] inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="isRemote"
-                checked={isRemote === true}
-                onChange={() => setIsRemote(true)}
-                className="w-5 h-5 accent-[#2E7D4F]"
-              />
-              <span className="text-sm">Yes (Remote)</span>
-            </label>
-            <label className="min-h-[44px] inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="isRemote"
-                checked={isRemote === false}
-                onChange={() => setIsRemote(false)}
-                className="w-5 h-5 accent-[#2E7D4F]"
-              />
-              <span className="text-sm">No (On-site)</span>
-            </label>
+          <div
+            role="group"
+            aria-label="Remote participation"
+            className="grid grid-cols-3 gap-2 p-1 rounded-xl border border-[#14402A]/20 bg-[#F4F9F5]"
+          >
+            {(
+              [
+                { value: 'onsite', label: 'On-site' },
+                { value: 'remote', label: 'Remote' },
+                { value: 'both', label: 'Both' },
+              ] as const
+            ).map((opt) => {
+              const active = remoteMode === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setRemoteMode(opt.value)}
+                  className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#2E7D4F] text-white shadow-xs'
+                      : 'bg-transparent text-[#14402A]/85 hover:bg-white/70'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
 

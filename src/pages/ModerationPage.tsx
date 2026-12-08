@@ -10,7 +10,13 @@ import {
   requestChangesOrRejectOpportunity,
   type ModeratorEditInput,
 } from '../lib/moderation';
-import { formatDeadline, formatOpportunityType } from '../lib/opportunities';
+import {
+  formatDeadline,
+  formatOpportunityType,
+  formatRemoteParticipation,
+  remoteModeToIsRemote,
+  resolveRemoteMode,
+} from '../lib/opportunities';
 import {
   detectFeeWarnings,
   FIELD_LIMITS,
@@ -126,6 +132,7 @@ export const ModerationPage: React.FC = () => {
       location: opp.location,
       country: opp.country,
       isRemote: opp.isRemote,
+      remoteMode: resolveRemoteMode(opp),
       deadlineDate: yyyyMmDd,
       eligibility: opp.eligibility,
       summary: opp.summary,
@@ -321,6 +328,46 @@ export const ModerationPage: React.FC = () => {
             </div>
 
             <div>
+              <span className="block text-sm font-semibold mb-1.5">Remote participation</span>
+              <div
+                role="group"
+                aria-label="Remote participation"
+                className="grid grid-cols-3 gap-2 max-w-md p-1 rounded-xl border border-[#14402A]/20 bg-[#F4F9F5]"
+              >
+                {(
+                  [
+                    { value: 'onsite', label: 'On-site' },
+                    { value: 'remote', label: 'Remote' },
+                    { value: 'both', label: 'Both' },
+                  ] as const
+                ).map((opt) => {
+                  const active = editForm.remoteMode === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setEditForm({
+                          ...editForm,
+                          remoteMode: opt.value,
+                          isRemote: remoteModeToIsRemote(opt.value),
+                        })
+                      }
+                      className={`min-h-[40px] px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+                        active
+                          ? 'bg-[#2E7D4F] text-white'
+                          : 'text-[#14402A]/85 hover:bg-white/70'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
               <label htmlFor="edit-summary" className="block text-sm font-semibold mb-1">
                 Summary ({editForm.summary.length} / {FIELD_LIMITS.OPP_SUMMARY_MAX})
               </label>
@@ -475,7 +522,7 @@ export const ModerationPage: React.FC = () => {
                     <span className="font-semibold text-[#2E7D4F]">
                       {formatOpportunityType(opp.type)}
                     </span>{' '}
-                    · {opp.location}, {opp.country} · {opp.isRemote ? 'Remote' : 'On-site'} ·{' '}
+                    · {opp.location}, {opp.country} · {formatRemoteParticipation(opp)} ·{' '}
                     <span className="tabular-nums">Deadline: {formatDeadline(opp.deadline)}</span>
                   </div>
                   <span className="font-mono">ID: {opp.id}</span>

@@ -4,6 +4,8 @@ export type UserRole = 'visitor' | 'contributor' | 'moderator' | 'admin';
 
 export type OpportunityType = 'education' | 'work' | 'internships';
 
+export type RemoteParticipationMode = 'onsite' | 'remote' | 'both';
+
 export type OpportunityStatus =
   | 'pending'
   | 'needs_changes'
@@ -64,6 +66,7 @@ export interface Opportunity {
   location: string;
   country: string;
   isRemote: boolean;
+  remoteMode?: RemoteParticipationMode;
   deadline: Timestamp;
   eligibility: string;
   summary: string;

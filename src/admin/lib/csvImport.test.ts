@@ -53,4 +53,22 @@ describe('Opportunity Hub Admin CSV import validation', () => {
     const row2Errors = result.rows[1].errors.join(' ');
     expect(row2Errors).toContain('Summary must be 10–400 characters');
   });
+
+  it('supports onsite, remote, and both participation values in is_remote column', () => {
+    const csv = [
+      CSV_TEMPLATE_CONTENT.trim(),
+      '"SAMPLE On-site","education","Kampala","Uganda","on-site","2027-06-30","Open to applicants meeting requirements.","A valid sample opportunity summary here.","https://www.mak.ac.ug","Portal","https://www.mak.ac.ug","2026-12-03","Makerere"',
+      '"SAMPLE Remote","work","Global","Global","remote","2027-06-30","Open to applicants meeting requirements.","A valid sample opportunity summary here.","https://www.unv.org","Portal","https://www.unv.org","2026-12-03","UNV"',
+      '"SAMPLE Both","internships","Nairobi","Kenya","both","2027-06-30","Open to applicants meeting requirements.","A valid sample opportunity summary here.","https://reliefweb.int/jobs","Portal","https://reliefweb.int/jobs","2026-12-03","ReliefWeb"',
+    ].join('\n');
+
+    const result = validateOpportunityCsv(csv);
+    expect(result.validCount).toBe(3);
+    expect(result.rows[0].normalized?.remoteMode).toBe('onsite');
+    expect(result.rows[0].normalized?.isRemote).toBe(false);
+    expect(result.rows[1].normalized?.remoteMode).toBe('remote');
+    expect(result.rows[1].normalized?.isRemote).toBe(true);
+    expect(result.rows[2].normalized?.remoteMode).toBe('both');
+    expect(result.rows[2].normalized?.isRemote).toBe(true);
+  });
 });

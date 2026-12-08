@@ -12,6 +12,7 @@ import {
 import {
   formatDeadline,
   formatOpportunityType,
+  formatRemoteParticipation,
   isDeadlineExpired,
 } from '../../lib/opportunities';
 import {
@@ -479,8 +480,8 @@ export const ReviewQueuePage: React.FC = () => {
                     <dd className="font-semibold mt-0.5">{opp.country}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold text-[#14402A]/65">Remote</dt>
-                    <dd className="font-semibold mt-0.5">{opp.isRemote ? 'Yes' : 'No'}</dd>
+                    <dt className="text-xs font-semibold text-[#14402A]/65">Remote participation</dt>
+                    <dd className="font-semibold mt-0.5">{formatRemoteParticipation(opp)}</dd>
                   </div>
                   <div>
                     <dt className="text-xs font-semibold text-[#14402A]/65">Deadline</dt>

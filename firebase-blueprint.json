@@ -154,6 +154,11 @@
           "type": "boolean",
           "description": "Whether the opportunity supports remote participation."
         },
+        "remoteMode": {
+          "type": "string",
+          "enum": ["onsite", "remote", "both"],
+          "description": "Participation mode: onsite, remote, or both."
+        },
         "deadline": {
           "type": "string",
           "format": "date-time",

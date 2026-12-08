@@ -3,6 +3,7 @@ import { Bookmark, CheckCircle2, ExternalLink } from 'lucide-react';
 import {
   formatDeadline,
   formatOpportunityType,
+  formatRemoteParticipation,
   isDeadlineExpired,
 } from '../lib/opportunities';
 import { useRouter } from '../lib/router';
@@ -57,12 +58,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           <span>
             {opportunity.location}, {opportunity.country}
           </span>
-          {opportunity.isRemote && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>Remote</span>
-            </>
-          )}
+          <span aria-hidden="true">·</span>
+          <span>{formatRemoteParticipation(opportunity)}</span>
           {isOrgVerified && (
             <>
               <span aria-hidden="true">·</span>

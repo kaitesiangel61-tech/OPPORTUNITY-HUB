@@ -7,6 +7,7 @@ import {
   fetchOrganizationsMap,
   formatDeadline,
   formatOpportunityType,
+  formatRemoteParticipation,
   isDeadlineExpired,
   subscribeSavedOpportunityIds,
   toggleSavedOpportunity,
@@ -135,7 +136,7 @@ export const OpportunityDetailPage: React.FC<{ opportunityId: string }> = ({ opp
               {opportunity.location}, {opportunity.country}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{opportunity.isRemote ? 'Remote friendly' : 'On-site'}</span>
+            <span>{formatRemoteParticipation(opportunity)}</span>
             {isOrgVerified && (
               <>
                 <span aria-hidden="true">·</span>
@@ -188,7 +189,7 @@ export const OpportunityDetailPage: React.FC<{ opportunityId: string }> = ({ opp
           <div>
             <dt className="text-[#14402A]/70 font-medium">Format</dt>
             <dd className="font-semibold mt-0.5">
-              {opportunity.isRemote ? 'Remote allowed' : 'In-person'}
+              {formatRemoteParticipation(opportunity)}
             </dd>
           </div>
         </dl>

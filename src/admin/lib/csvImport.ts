@@ -1,12 +1,17 @@
 import { collection, doc, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
+import { remoteModeToIsRemote } from '../../lib/opportunities';
 import {
   detectFeeWarnings,
   FIELD_LIMITS,
   isValidHttpsUrl,
   isValidIsoCalendarDate,
 } from '../../lib/validation';
-import type { OpportunityType, Organization } from '../../types/models';
+import type {
+  OpportunityType,
+  Organization,
+  RemoteParticipationMode,
+} from '../../types/models';
 
 export const CSV_REQUIRED_COLUMNS = [
   'title',
@@ -36,6 +41,7 @@ export interface ParsedCsvRow {
     location: string;
     country: string;
     isRemote: boolean;
+    remoteMode: RemoteParticipationMode;
     deadlineDate: string;
     eligibility: string;
     summary: string;
@@ -118,10 +124,13 @@ export function parseCsvRecords(csvText: string): string[][] {
   return records.filter((row) => row.some((cell) => cell.trim() !== ''));
 }
 
-function parseRemoteFlag(value: string): boolean | null {
+function parseRemoteMode(value: string): RemoteParticipationMode | null {
   const normalized = value.trim().toLowerCase();
-  if (['true', 'yes', 'y', '1'].includes(normalized)) return true;
-  if (['false', 'no', 'n', '0'].includes(normalized)) return false;
+  if (['both', 'hybrid'].includes(normalized)) return 'both';
+  if (['true', 'yes', 'y', '1', 'remote'].includes(normalized)) return 'remote';
+  if (['false', 'no', 'n', '0', 'onsite', 'on-site', 'in-person'].includes(normalized)) {
+    return 'onsite';
+  }
   return null;
 }
 
@@ -237,9 +246,11 @@ export function validateOpportunityCsv(
       );
     }
 
-    const remoteBool = parseRemoteFlag(raw.is_remote);
-    if (remoteBool === null) {
-      errors.push(`Invalid is_remote "${raw.is_remote || '(empty)'}" (use true/false or yes/no).`);
+    const remoteMode = parseRemoteMode(raw.is_remote);
+    if (remoteMode === null) {
+      errors.push(
+        `Invalid is_remote "${raw.is_remote || '(empty)'}" (use on-site/no, remote/yes, or both).`
+      );
     }
 
     if (!isValidIsoCalendarDate(raw.deadline)) {
@@ -310,7 +321,8 @@ export function validateOpportunityCsv(
             type: normalizedType as OpportunityType,
             location: raw.location,
             country: raw.country,
-            isRemote: Boolean(remoteBool),
+            isRemote: remoteMode ? remoteModeToIsRemote(remoteMode) : false,
+            remoteMode: remoteMode ?? 'onsite',
             deadlineDate: raw.deadline,
             eligibility: raw.eligibility,
             summary: raw.summary,
@@ -370,6 +382,7 @@ export async function commitCsvPendingImport(params: {
           location: item.location,
           country: item.country,
           isRemote: item.isRemote,
+          remoteMode: item.remoteMode,
           deadline: Timestamp.fromDate(deadlineObj),
           eligibility: item.eligibility,
           summary: item.summary,

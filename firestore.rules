@@ -130,7 +130,7 @@ service cloud.firestore {
           'submittedBy', 'reviewedBy', 'publishedAt', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+          'title', 'type', 'location', 'country', 'isRemote', 'remoteMode', 'deadline',
           'eligibility', 'summary', 'officialLink', 'videoUrl',
           'organizationName', 'organizationId', 'source', 'importedFrom',
           'status', 'rejectionReason', 'submittedBy', 'reviewedBy',
@@ -141,6 +141,11 @@ service cloud.firestore {
         data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
         data.country is string && data.country.size() >= 2 && data.country.size() <= 100 &&
         data.isRemote is bool &&
+        (!('remoteMode' in data) || (
+          data.remoteMode in ['onsite', 'remote', 'both'] &&
+          ((data.remoteMode == 'onsite' && data.isRemote == false) ||
+           ((data.remoteMode == 'remote' || data.remoteMode == 'both') && data.isRemote == true))
+        )) &&
         data.deadline is timestamp &&
         data.eligibility is string && data.eligibility.size() >= 10 && data.eligibility.size() <= 1000 &&
         data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 400 &&
@@ -319,7 +324,7 @@ service cloud.firestore {
             incoming().publishedAt is timestamp &&
             hasVerifiedSource(incoming()) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+              'title', 'type', 'location', 'country', 'isRemote', 'remoteMode', 'deadline',
               'eligibility', 'summary', 'officialLink', 'videoUrl',
               'organizationName', 'organizationId', 'source', 'importedFrom',
               'status', 'rejectionReason', 'reviewedBy', 'publishedAt', 'updatedAt'
@@ -336,7 +341,7 @@ service cloud.firestore {
             ])) ||
           (incoming().status in ['pending', 'expired'] &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'title', 'type', 'location', 'country', 'isRemote', 'deadline',
+              'title', 'type', 'location', 'country', 'isRemote', 'remoteMode', 'deadline',
               'eligibility', 'summary', 'officialLink', 'videoUrl',
               'organizationName', 'organizationId', 'source', 'importedFrom',
               'status', 'rejectionReason', 'reviewedBy', 'publishedAt', 'updatedAt'

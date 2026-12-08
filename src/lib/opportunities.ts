@@ -14,7 +14,12 @@ import {
   where,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
-import type { Opportunity, OpportunityType, Organization } from '../types/models';
+import type {
+  Opportunity,
+  OpportunityType,
+  Organization,
+  RemoteParticipationMode,
+} from '../types/models';
 
 export function getStartOfTodayTimestamp(): Timestamp {
   const now = new Date();
@@ -49,15 +54,53 @@ export function formatOpportunityType(type: Opportunity['type']): string {
   }
 }
 
+export function resolveRemoteMode(input: {
+  remoteMode?: RemoteParticipationMode;
+  isRemote?: boolean;
+}): RemoteParticipationMode {
+  if (input.remoteMode === 'onsite' || input.remoteMode === 'remote' || input.remoteMode === 'both') {
+    return input.remoteMode;
+  }
+  return input.isRemote ? 'remote' : 'onsite';
+}
+
+export function remoteModeToIsRemote(mode: RemoteParticipationMode): boolean {
+  return mode === 'remote' || mode === 'both';
+}
+
+export function formatRemoteParticipation(
+  input: RemoteParticipationMode | { remoteMode?: RemoteParticipationMode; isRemote?: boolean }
+): string {
+  const mode = typeof input === 'string' ? input : resolveRemoteMode(input);
+  switch (mode) {
+    case 'onsite':
+      return 'On-site';
+    case 'remote':
+      return 'Remote';
+    case 'both':
+      return 'Both (On-site & Remote)';
+  }
+}
+
 function mapOpportunityDoc(id: string, data: Record<string, unknown>): Opportunity {
   const rawSource = data.source as Record<string, unknown> | undefined;
+  const isRemote = Boolean(data.isRemote);
+  const rawRemoteMode = data.remoteMode;
+  const remoteMode: RemoteParticipationMode =
+    rawRemoteMode === 'onsite' || rawRemoteMode === 'remote' || rawRemoteMode === 'both'
+      ? rawRemoteMode
+      : isRemote
+      ? 'remote'
+      : 'onsite';
+
   return {
     id,
     title: String(data.title ?? ''),
     type: (data.type as Opportunity['type']) || 'education',
     location: String(data.location ?? ''),
     country: String(data.country ?? ''),
-    isRemote: Boolean(data.isRemote),
+    isRemote,
+    remoteMode,
     deadline: data.deadline as Timestamp,
     eligibility: String(data.eligibility ?? ''),
     summary: String(data.summary ?? ''),
@@ -207,6 +250,7 @@ export interface NewOpportunityInput {
   location: string;
   country: string;
   isRemote: boolean;
+  remoteMode: RemoteParticipationMode;
   deadlineDate: string; // YYYY-MM-DD
   eligibility: string;
   summary: string;
@@ -222,6 +266,7 @@ export async function createOpportunitySubmission(
 ): Promise<string> {
   const path = 'opportunities';
   const deadlineObj = new Date(`${input.deadlineDate}T23:59:59`);
+  const remoteMode = resolveRemoteMode(input);
 
   try {
     const docRef = await addDoc(collection(db, path), {
@@ -229,7 +274,8 @@ export async function createOpportunitySubmission(
       type: input.type,
       location: input.location.trim(),
       country: input.country.trim(),
-      isRemote: input.isRemote,
+      isRemote: remoteModeToIsRemote(remoteMode),
+      remoteMode,
       deadline: Timestamp.fromDate(deadlineObj),
       eligibility: input.eligibility.trim(),
       summary: input.summary.trim(),
