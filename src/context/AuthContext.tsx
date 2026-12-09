@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
+  GoogleAuthProvider,
   User,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth';
@@ -31,6 +33,7 @@ interface AuthContextValue {
   isVerifiedUser: boolean;
   needsVerification: boolean;
   signIn: (email: string, password: string) => Promise<{ ok: boolean; needsVerification?: boolean; error?: string }>;
+  signInWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
   signUp: (displayName: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   resetPassword: (email: string) => Promise<{ ok: boolean; message: string }>;
   resendVerification: () => Promise<{ ok: boolean; message: string }>;
@@ -41,7 +44,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function mapAuthError(code: string | undefined, mode: 'login' | 'signup' | 'reset'): string {
+function mapAuthError(code: string | undefined, mode: 'login' | 'signup' | 'reset' | 'google'): string {
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
@@ -57,12 +60,19 @@ function mapAuthError(code: string | undefined, mode: 'login' | 'signup' | 'rese
     case 'auth/too-many-requests':
       return 'Too many attempts were made. Please wait a few minutes and try again.';
     case 'auth/operation-not-allowed':
-      return 'Email/password sign-in is not enabled yet in Firebase Authentication. An administrator must enable the Email/Password provider in the Firebase Console.';
+      return 'Email/password sign-in is not enabled yet in Firebase Authentication. Please sign in with Google or enable Email/Password in the Firebase Console.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing authentication.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the sign-in popup. Please allow popups for this site and try again.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to authentication. Please check your connection and try again.';
     default:
       if (mode === 'reset') {
         return 'Unable to process your reset request right now. Please try again.';
+      }
+      if (mode === 'google') {
+        return 'Google sign-in could not be completed. Please try again.';
       }
       return 'Authentication could not be completed. Please try again.';
   }
@@ -177,6 +187,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      setVerificationNonce((n) => n + 1);
+      return { ok: true };
+    } catch (error: unknown) {
+      const code = (error as { code?: string })?.code;
+      return { ok: false, error: mapAuthError(code, 'google') };
+    }
+  }, []);
+
   const signUp = useCallback(async (displayName: string, email: string, password: string) => {
     const cleanName = displayName.trim().slice(0, FIELD_LIMITS.USER_DISPLAY_NAME_MAX);
     if (cleanName.length < FIELD_LIMITS.USER_DISPLAY_NAME_MIN) {
@@ -267,6 +289,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isVerifiedUser,
         needsVerification,
         signIn,
+        signInWithGoogle,
         signUp,
         resetPassword,
         resendVerification,

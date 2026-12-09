@@ -118,7 +118,7 @@ const VerificationCard: React.FC<{ email?: string | null; onVerified: () => void
 
 export const LoginPage: React.FC = () => {
   const { navigate, getQueryParam } = useRouter();
-  const { signIn, isVerifiedUser, needsVerification, firebaseUser } = useAuth();
+  const { signIn, signInWithGoogle, isVerifiedUser, needsVerification, firebaseUser } = useAuth();
   const redirectTarget = getSafeRedirect(getQueryParam('redirect'));
 
   const [email, setEmail] = useState('');
@@ -154,6 +154,18 @@ export const LoginPage: React.FC = () => {
     const result = await signIn(email, password);
     setSubmitting(false);
 
+    if (result.ok) {
+      navigate(redirectTarget, { replace: true });
+    } else if (result.error) {
+      setError(result.error);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setSubmitting(true);
+    const result = await signInWithGoogle();
+    setSubmitting(false);
     if (result.ok) {
       navigate(redirectTarget, { replace: true });
     } else if (result.error) {
@@ -232,6 +244,24 @@ export const LoginPage: React.FC = () => {
           {submitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
+
+      <div className="relative my-4">
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <div className="w-full border-t border-[#5C4028]/15" />
+        </div>
+        <div className="relative flex justify-center text-xs">
+          <span className="bg-[#FFFDF9] px-2 text-[#5C4028]/75">or</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleGoogleSignIn}
+        disabled={submitting}
+        className="min-h-[44px] w-full px-5 py-2.5 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] font-semibold hover:bg-[#EFE6D8] transition-colors disabled:opacity-60"
+      >
+        Sign in with Google
+      </button>
 
       <p className="mt-6 text-sm text-center text-[#5C4028]">
         New to Opportunity Hub?{' '}
