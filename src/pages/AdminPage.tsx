@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, ExternalLink, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Database, ExternalLink, ShieldCheck } from 'lucide-react';
+import { seedPresentationSampleRecords } from '../admin/lib/sampleRecords';
 import { useAuth } from '../context/AuthContext';
 import {
   createOrganizationAsAdmin,
@@ -15,7 +16,7 @@ import type { Organization, UserProfile, UserRole } from '../types/models';
 const ALL_ROLES: UserRole[] = ['visitor', 'contributor', 'moderator', 'admin'];
 
 export const AdminPage: React.FC = () => {
-  const { firebaseUser } = useAuth();
+  const { firebaseUser, profile } = useAuth();
   const { navigate } = useRouter();
 
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -29,6 +30,7 @@ export const AdminPage: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -145,22 +147,57 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const handleLoadSampleRecords = async () => {
+    if (!firebaseUser || seeding) return;
+    setSeeding(true);
+    setError(null);
+    setStatusMessage(null);
+    try {
+      const result = await seedPresentationSampleRecords({
+        adminUid: firebaseUser.uid,
+        adminName: profile?.displayName || firebaseUser.email || 'Admin',
+      });
+      if (result.createdOrgs === 0 && result.createdOpps === 0) {
+        setStatusMessage(
+          'All presentation sample organizations and opportunities are already loaded in Firestore.'
+        );
+      } else {
+        setStatusMessage(
+          `Loaded ${result.createdOrgs} verified organization(s) and ${result.createdOpps} sample opportunity record(s) (8 published across all categories + 2 pending items in Review Queue).`
+        );
+      }
+      await loadData();
+    } catch {
+      setError('Could not load sample records. Please verify your admin session and try again.');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold mb-1 text-[#3B2818]">Admin management</h1>
           <p className="text-sm text-[#5C4028] m-0">
-            Assign user roles and verify official organizations. Every change writes to the audit log.
+            Assign user roles, verify official organizations, or load presentation sample records.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/moderation')}
-          className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] self-start sm:self-auto"
-        >
-          Open Moderation Queue
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <a
+            href="/admin.html"
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] inline-flex items-center whitespace-nowrap"
+          >
+            Open Admin Console
+          </a>
+          <button
+            type="button"
+            onClick={() => navigate('/moderation')}
+            className="min-h-[44px] px-4 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8]"
+          >
+            Open Moderation Queue
+          </button>
+        </div>
       </div>
 
       {statusMessage && (
@@ -189,6 +226,34 @@ export const AdminPage: React.FC = () => {
         </div>
       ) : (
         <>
+          {/* Section 0: Presentation Sample Records */}
+          <section
+            aria-labelledby="admin-sample-records-heading"
+            className="bg-[#FFFDF9] border border-[#5C4028]/18 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#E8F3EC] border border-[#2E7D4F]/20 flex items-center justify-center shrink-0">
+                <Database className="w-5 h-5 text-[#2E7D4F]" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="admin-sample-records-heading" className="text-lg font-bold m-0 text-[#3B2818]">
+                  Presentation Sample Records
+                </h2>
+                <p className="text-sm text-[#5C4028] m-0 mt-1">
+                  Load 5 verified organizations and 10 sample opportunities (8 published across Education, Work, and Internships plus 2 pending moderation items) for presenting your project.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLoadSampleRecords}
+              disabled={seeding}
+              className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] disabled:opacity-60 whitespace-nowrap shrink-0"
+            >
+              {seeding ? 'Loading sample records...' : 'Load sample records'}
+            </button>
+          </section>
+
           {/* Section 1: User Role Management */}
           <section
             aria-labelledby="users-heading"
