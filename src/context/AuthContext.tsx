@@ -60,7 +60,9 @@ function mapAuthError(code: string | undefined, mode: 'login' | 'signup' | 'rese
     case 'auth/too-many-requests':
       return 'Too many attempts were made. Please wait a few minutes and try again.';
     case 'auth/operation-not-allowed':
-      return 'Email/password sign-in is not enabled yet in Firebase Authentication. Please sign in with Google or enable Email/Password in the Firebase Console.';
+      return mode === 'signup'
+        ? 'Email/password registration is not enabled in Firebase Authentication yet. Please use "Sign up with Google" above or enable Email/Password in the Firebase Console.'
+        : 'Email/password sign-in is not enabled yet in Firebase Authentication. Please sign in with Google or enable Email/Password in the Firebase Console.';
     case 'auth/popup-closed-by-user':
       return 'Google sign-in popup was closed before completing authentication.';
     case 'auth/popup-blocked':

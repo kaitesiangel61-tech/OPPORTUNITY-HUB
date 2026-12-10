@@ -104,13 +104,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <span className="max-w-[140px] truncate">{displayName}</span>
               </a>
             ) : (
-              <a
-                href="/login"
-                onClick={(e) => handleNavClick(e, '/login')}
-                className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] transition-colors inline-flex items-center whitespace-nowrap shrink-0"
-              >
-                Sign in
-              </a>
+              <div className="flex items-center gap-2">
+                <a
+                  href="/signup"
+                  onClick={(e) => handleNavClick(e, '/signup')}
+                  className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#5C4028]/25 bg-[#FFFDF9] text-[#3B2818] text-sm font-semibold hover:bg-[#EFE6D8] transition-colors inline-flex items-center whitespace-nowrap shrink-0"
+                >
+                  Sign up
+                </a>
+                <a
+                  href="/login"
+                  onClick={(e) => handleNavClick(e, '/login')}
+                  className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2E7D4F] text-white text-sm font-semibold hover:bg-[#14402A] transition-colors inline-flex items-center whitespace-nowrap shrink-0"
+                >
+                  Sign in
+                </a>
+              </div>
             )}
           </div>
         </div>
